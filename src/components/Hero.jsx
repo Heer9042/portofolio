@@ -1,57 +1,169 @@
 import { m } from 'framer-motion'
 import { TypeAnimation } from 'react-type-animation'
-import { Github, Linkedin, Mail } from 'lucide-react'
+import { Github, Linkedin, Mail, ArrowRight, Download, MapPin, GraduationCap } from 'lucide-react'
 import resumePdf from '../assets/Resume.pdf'
-import MotionButton from './ui/MotionButton'
+import profilePhoto from '../assets/profile.png'
 
 export default function Hero() {
   return (
-    <m.section id="home" className="min-h-[calc(100dvh-4rem)] sm:min-h-screen flex items-center relative overflow-hidden w-full" aria-label="Hero" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.7 }}>
-      {/* subtle moving gradient glow in dark mode */}
-      <m.div aria-hidden className="absolute inset-0 pointer-events-none -z-10 overflow-hidden" initial={{ opacity: 0.2 }} animate={{ rotate: 0, x: [0, 30, 0], y: [0, -20, 0] }} transition={{ duration: 12, repeat: Infinity, repeatType: 'mirror' }} style={{ background: 'radial-gradient(clamp(300px, 50vw, 600px) clamp(150px, 30vw, 300px) at 10% 20%, rgba(0,255,157,0.04), transparent), radial-gradient(clamp(200px, 40vw, 400px) clamp(100px, 20vw, 200px) at 90% 80%, rgba(0,184,255,0.03), transparent)' }} />
-      <div className="max-w-6xl 3xl:max-w-8xl mx-auto px-4 sm:px-6 py-10 sm:py-16 md:py-20 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-8 items-center w-full">
-        <m.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }} className="min-w-0 order-2 md:order-1">
-          <p className="text-xs sm:text-sm text-violet-300 mb-2 fade-rise">Hello, I am</p>
-          <h1 className="text-display font-bold leading-tight bold-effect fade-rise break-words" style={{ color: 'var(--text)' }}>Heer Patel — Aspiring Cybersecurity & Ethical Hacking Enthusiast</h1>
+    <section
+      id="home"
+      className="pt-28 pb-16 md:pt-36 md:pb-24 relative overflow-hidden"
+      aria-label="Hero"
+    >
+      <div className="section-container">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Column: Introduction & Links */}
+          <m.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="lg:col-span-7"
+          >
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#151C25] border border-[#26313D] text-xs text-[#39D98A] font-mono mb-4 shadow-sm">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#39D98A] opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#39D98A]"></span>
+              </span>
+              <span>Pursuing MCA · Open to Opportunities</span>
+            </div>
 
-          <div className="mt-4 text-base sm:text-lg md:text-xl terminal break-words">
-            <TypeAnimation
-              sequence={[
-                'Scanning portfolio...',
-                1200,
-                'Security vulnerabilities: None detected',
-                1400,
-                'Welcome to my cybersecurity journey',
-                1600,
-              ]}
-              speed={40}
-              wrapper="span"
-              repeat={Infinity}
-            />
-          </div>
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-heading text-[#F1F5F9] tracking-tight leading-tight">
+              Hello, I&apos;m <span className="text-[#39D98A]">Heer Patel</span>.
+            </h1>
 
-          <p className="mt-4 sm:mt-6 text-body max-w-xl fade-rise" style={{ color: 'var(--text)' }}>I have completed BCA and I'm currently pursuing MCA. I like learning about web security and fixing problems on websites. I learn fast and like to try things by building them.</p>
+            <div className="mt-3 text-lg sm:text-xl font-medium text-[#A1AAB5]">
+              Aspiring Cybersecurity Professional &amp; Ethical Hacking Enthusiast
+            </div>
 
-          <div className="mt-6 flex flex-col sm:flex-row flex-wrap gap-3 w-full">
-            <MotionButton as="a" href="#projects" className="w-full sm:w-auto px-4 py-2.5 min-h-[44px] text-sm sm:text-base rounded-md text-black text-center touch-target" style={{ background: 'linear-gradient(90deg, var(--primary), var(--secondary))' }}>View Projects</MotionButton>
-            <MotionButton as="a" href={resumePdf} download className="w-full sm:w-auto px-4 py-2.5 min-h-[44px] text-sm sm:text-base rounded-md border-theme text-theme text-center glass-theme touch-target">Download Resume</MotionButton>
-            <MotionButton as="a" href="#contact" className="w-full sm:w-auto px-4 py-2.5 min-h-[44px] text-sm sm:text-base rounded-md bg-theme border-theme text-theme text-center touch-target">Contact</MotionButton>
-          </div>
+            {/* Subtle, natural rotating phrase */}
+            <div className="mt-2 text-sm text-[#39D98A] font-mono">
+              <span>Focus: </span>
+              <TypeAnimation
+                sequence={[
+                  'Cybersecurity Learner',
+                  2000,
+                  'Server & System Administration',
+                  2000,
+                  'Web Development (React & PHP)',
+                  2000,
+                  'Ethical Hacking Practice',
+                  2000,
+                ]}
+                speed={40}
+                wrapper="span"
+                repeat={Infinity}
+              />
+            </div>
 
-          <div className="mt-6 flex items-center gap-4 sm:gap-5 text-muted fade-rise">
-            <a aria-label="GitHub" href="https://github.com/Heer9042" target="_blank" rel="noreferrer" className="hover:text-white touch-target inline-flex items-center justify-center p-2"><Github size={22} /></a>
-            <a aria-label="LinkedIn" href="https://www.linkedin.com/in/heerpatel9042/" target="_blank" rel="noreferrer" className="hover:text-white touch-target inline-flex items-center justify-center p-2"><Linkedin size={22} /></a>
-            <a aria-label="Email" href="mailto:heerpatel904242@gmail.com" className="hover:text-white touch-target inline-flex items-center justify-center p-2"><Mail size={22} /></a>
-          </div>
-        </m.div>
+            {/* Exact requested natural paragraph */}
+            <p className="mt-5 text-[#A1AAB5] text-base leading-relaxed max-w-2xl">
+              I&apos;m currently pursuing MCA. I enjoy learning about cybersecurity,
+              working with computer systems, and building websites. I like trying new tools and solving
+              problems through practical work.
+            </p>
 
-        <m.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9 }} className="flex flex-col items-center justify-center md:justify-end order-1 md:order-2 min-w-0">
-          <div className="w-40 h-40 xs:w-48 xs:h-48 sm:w-56 sm:h-56 md:w-72 md:h-72 lg:w-80 lg:h-80 rounded-full p-1 glass-theme neon-border flex items-center justify-center shrink-0">
-            <img src="/myimage.png" alt="Heer Patel" width={288} height={288} className="w-[calc(100%-0.5rem)] h-[calc(100%-0.5rem)] max-w-full rounded-full object-cover border border-theme aspect-square" />
-          </div>
-          <h2 className="mt-4 sm:mt-6 text-heading font-bold bold-effect fade-rise text-center" style={{ color: 'var(--primary)' }}>Heer Patel</h2>
-        </m.div>
+            {/* Simple, clean buttons with interactive effects */}
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a
+                href="#projects"
+                className="btn-primary"
+              >
+                <span>View My Projects</span>
+                <ArrowRight size={15} />
+              </a>
+
+              <a
+                href={resumePdf}
+                download
+                className="btn-secondary"
+              >
+                <Download size={15} className="text-[#39D98A]" />
+                <span>Download Resume</span>
+              </a>
+
+              <a
+                href="#contact"
+                className="btn-secondary text-[#A1AAB5]"
+              >
+                <span>Contact Me</span>
+              </a>
+            </div>
+
+            {/* Direct Social Links */}
+            <div className="mt-8 pt-6 border-t border-[#26313D] flex items-center gap-5 text-sm text-[#A1AAB5]">
+              <span className="text-xs uppercase tracking-wider text-[#6B7785]">Profiles:</span>
+              <a
+                href="https://github.com/Heer9042"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#39D98A] transition inline-flex items-center gap-1.5"
+                aria-label="GitHub Profile"
+              >
+                <Github size={17} />
+                <span>GitHub</span>
+              </a>
+              <a
+                href="https://www.linkedin.com/in/heerpatel9042"
+                target="_blank"
+                rel="noopener"
+                className="hover:text-[#39D98A] transition inline-flex items-center gap-1.5"
+                aria-label="LinkedIn Profile"
+              >
+                <Linkedin size={17} />
+                <span>LinkedIn</span>
+              </a>
+              <a
+                href="mailto:heerpatel904242@gmail.com"
+                className="hover:text-[#39D98A] transition inline-flex items-center gap-1.5"
+                aria-label="Email Heer Patel"
+              >
+                <Mail size={17} />
+                <span>Email</span>
+              </a>
+            </div>
+          </m.div>
+
+          {/* Right Column: Clean, Real Portrait Photo of Heer Patel */}
+          <m.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, delay: 0.15 }}
+            className="lg:col-span-5 flex justify-center lg:justify-end"
+          >
+            <div className="w-full max-w-sm clean-card p-4 sm:p-5 relative group">
+              {/* Subtle ambient backglow */}
+              <div className="absolute -inset-0.5 rounded-2xl bg-gradient-to-tr from-[#39D98A]/15 to-[#38BDF8]/15 blur-lg opacity-40 group-hover:opacity-75 transition duration-500 -z-10" />
+
+              {/* Clean Circular Photo */}
+              <div className="mx-auto w-60 h-60 sm:w-64 sm:h-64 rounded-full overflow-hidden shadow-md">
+                <img
+                  src={profilePhoto}
+                  alt="Heer Patel"
+                  className="w-full h-full object-cover rounded-full group-hover:scale-[1.02] transition duration-300"
+                  loading="eager"
+                />
+              </div>
+
+              {/* Personal Details Tag */}
+              <div className="mt-4 pt-3 border-t border-[#26313D] flex items-center justify-between">
+                <div>
+                  <h2 className="text-base font-bold text-[#F1F5F9]">Heer Patel</h2>
+                  <div className="text-xs text-[#A1AAB5] flex items-center gap-1.5 mt-0.5">
+                    <GraduationCap size={13} className="text-[#39D98A]" />
+                    <span>Pursuing MCA</span>
+                  </div>
+                </div>
+
+                <div className="text-right text-xs text-[#6B7785] flex items-center gap-1">
+                  <MapPin size={13} className="text-[#39D98A]" />
+                  <span>Surat, India</span>
+                </div>
+              </div>
+            </div>
+          </m.div>
+        </div>
       </div>
-    </m.section>
+    </section>
   )
 }

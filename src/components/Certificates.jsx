@@ -1,206 +1,249 @@
-import { useEffect, useMemo, useState } from 'react'
-import { CERTIFICATES } from '../data/certificates'
-import { m, AnimatePresence } from 'framer-motion'
-import { BadgeCheck } from 'lucide-react'
+import { useState, useMemo } from 'react'
+import { CERTIFICATES, CERTIFICATE_CATEGORIES } from '../data/certificates'
+import { CheckCircle, ChevronLeft, ChevronRight, Eye } from 'lucide-react'
 import CertificateModal from './CertificateModal'
+import ScrollReveal from './ScrollReveal'
 
-const pageSize = 6
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.08, delayChildren: 0.1 },
-  },
-}
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 8 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
-  exit: { opacity: 0, y: -8 },
-}
+const ITEMS_PER_PAGE = 6
 
 export default function Certificates() {
-  const [page, setPage] = useState(1)
-  const [active, setActive] = useState(null)
   const [filter, setFilter] = useState('All')
+  const [active, setActive] = useState(null)
+  const [search, setSearch] = useState('')
+  const [currentPage, setCurrentPage] = useState(1)
 
-  const categories = useMemo(() => ['All', ...new Set(CERTIFICATES.map((cert) => cert.category || 'Other'))], [])
+  const filtered = useMemo(() => {
+    return CERTIFICATES.filter((cert) => {
+      const matchCat = filter === 'All' || cert.category === filter
+      const matchSearch =
+        search === '' ||
+        cert.title.toLowerCase().includes(search.toLowerCase()) ||
+        cert.issuer.toLowerCase().includes(search.toLowerCase()) ||
+        (cert.credentialId && cert.credentialId.toLowerCase().includes(search.toLowerCase()))
+      return matchCat && matchSearch
+    })
+  }, [filter, search])
 
-  const filteredCertificates = useMemo(() => {
-    if (filter === 'All') return CERTIFICATES
-    return CERTIFICATES.filter((cert) => cert.category === filter)
-  }, [filter])
+  const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE))
+  const safeCurrentPage = Math.min(currentPage, totalPages)
+  const startIndex = (safeCurrentPage - 1) * ITEMS_PER_PAGE
+  const displayedCertificates = filtered.slice(startIndex, startIndex + ITEMS_PER_PAGE)
 
-  const totalPages = Math.max(1, Math.ceil(filteredCertificates.length / pageSize))
-
-  const current = useMemo(() => {
-    const start = (page - 1) * pageSize
-    return filteredCertificates.slice(start, start + pageSize)
-  }, [page, filteredCertificates])
-
-  const featured = useMemo(() => CERTIFICATES.find((cert) => cert.verified) || CERTIFICATES[0], [])
-
-  const stats = useMemo(() => [
-    { label: 'Total', value: CERTIFICATES.length },
-    { label: 'Verified', value: CERTIFICATES.filter((cert) => cert.verified).length },
-    { label: 'Categories', value: categories.length - 1 },
-  ], [categories.length])
-
-  useEffect(() => {
-    function onKeyDown(event) {
-      if (event.key === 'Escape') setActive(null)
-    }
-
-    if (active) {
-      window.addEventListener('keydown', onKeyDown)
-      document.body.style.overflow = 'hidden'
-    }
-
-    return () => {
-      window.removeEventListener('keydown', onKeyDown)
-      document.body.style.overflow = ''
-    }
-  }, [active])
-
-  function go(n) {
-    const next = Math.max(1, Math.min(totalPages, n))
-    setPage(next)
+  function handleFilterChange(cat) {
+    setFilter(cat)
+    setCurrentPage(1)
   }
 
-  function selectFilter(category) {
-    setFilter(category)
-    setPage(1)
+  function handleSearchChange(e) {
+    setSearch(e.target.value)
+    setCurrentPage(1)
+  }
+
+  function goToPage(page) {
+    setCurrentPage(page)
+    const el = document.getElementById('certificates')
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
   }
 
   return (
-    <section id="certificates" className="py-12 sm:py-16 md:py-20 relative overflow-hidden w-full">
-      <div aria-hidden className="absolute inset-0 -z-10 pointer-events-none overflow-hidden">
-        <div className="absolute inset-x-0 top-0 h-72 bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.22),transparent_50%)]" />
-        <div className="absolute -left-24 top-24 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl" />
-        <div className="absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-fuchsia-500/10 blur-3xl" />
-      </div>
+    <section id="certificates" className="py-20 bg-[#10151C] border-t border-[#26313D]" aria-label="My Certificates">
+      <div className="section-container">
+        {/* Section Header */}
+        <ScrollReveal>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+            <div className="max-w-2xl">
+              <h2 className="text-2xl sm:text-3xl font-bold font-heading text-[#F1F5F9]">
+                My Certificates
+              </h2>
+              <p className="mt-2 text-sm sm:text-base text-[#A1AAB5]">
+                Real certificates and course completions I have earned in cybersecurity, networking, and programming.
+              </p>
+            </div>
 
-      <div className="max-w-6xl 3xl:max-w-8xl mx-auto px-4 sm:px-6 relative w-full">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between mb-6 sm:mb-8 md:mb-10">
-          <div className="max-w-2xl min-w-0">
-            <p className="text-xs sm:text-sm uppercase tracking-[0.35em] text-indigo-400 mb-3">Learning proof</p>
-            <m.h2 initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} viewport={{ once: true }} className="text-heading-lg font-bold text-white">
-              Certificates
-            </m.h2>
-            <p className="mt-3 text-sm sm:text-base text-gray-300 max-w-xl">
-              A curated view of your learning milestones, with quick filters and a cleaner detail view for each certificate.
-            </p>
-
-            <div className="mt-5 flex flex-wrap gap-3">
-              {stats.map((stat) => (
-                <div key={stat.label} className="min-w-[110px] rounded-2xl border-theme bg-theme px-4 py-3">
-                  <div className="text-2xl font-bold text-theme">{stat.value}</div>
-                  <div className="text-xs uppercase tracking-[0.25em] text-muted mt-1">{stat.label}</div>
-                </div>
-              ))}
+            {/* Simple Search */}
+            <div className="w-full sm:w-64">
+              <label htmlFor="search-certs" className="sr-only">
+                Search certificates
+              </label>
+              <input
+                id="search-certs"
+                type="text"
+                value={search}
+                onChange={handleSearchChange}
+                placeholder="Search certificates..."
+                className="w-full px-3.5 py-2 rounded-lg bg-[#151C25] border border-[#26313D] text-xs sm:text-sm text-[#F1F5F9] placeholder-[#6B7785] focus:outline-none focus:border-[#39D98A] transition"
+              />
             </div>
           </div>
+        </ScrollReveal>
 
-          {featured && (
-            <m.button
-              type="button"
-              whileHover={{ y: -3, scale: 1.01 }}
-              whileTap={{ scale: 0.99 }}
-              onClick={() => setActive(featured)}
-              className="group w-full lg:w-[360px] text-left rounded-3xl border-theme bg-theme p-4 sm:p-5 shadow-theme"
-            >
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs uppercase tracking-[0.3em] text-cyan-300">Featured</span>
-                {featured.verified && <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] text-emerald-300 border border-emerald-500/20">Verified</span>}
-              </div>
-              <div className="flex gap-4">
-                <div className="relative w-24 h-24 flex-shrink-0 overflow-hidden rounded-2xl border-theme bg-theme">
-                  <img src={featured.image} alt={featured.title} className="h-full w-full object-cover" />
-                  <div className="absolute right-2 top-2 rounded-full bg-emerald-500/90 p-1.5 shadow-lg shadow-emerald-500/20">
-                    <BadgeCheck size={14} className="text-white" />
-                  </div>
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-lg font-semibold text-theme group-hover:text-cyan-600 transition">{featured.title}</h3>
-                  <p className="mt-1 text-sm text-muted line-clamp-3">{featured.desc}</p>
-                  <p className="mt-3 text-xs uppercase tracking-[0.25em] text-muted">Open details</p>
-                </div>
-              </div>
-            </m.button>
-          )}
-        </div>
-
-        <div className="flex gap-2 sm:gap-3 mb-4 sm:mb-6 md:mb-8 overflow-x-auto pb-2 -mx-1 px-1">
-          {categories.map((category) => (
-            <button
-              key={category}
-              type="button"
-              onClick={() => selectFilter(category)}
-              className={`px-3 sm:px-4 py-2 min-h-[44px] rounded-full text-xs sm:text-sm whitespace-nowrap shrink-0 transition border touch-target ${filter === category ? 'bg-indigo-600 text-white border-indigo-500/40' : 'bg-theme text-muted border-theme hover-theme'}`}
-            >
-              {category}
-            </button>
-          ))}
-        </div>
-
-        <div className="relative">
-          <AnimatePresence mode="popLayout">
-            <m.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true }} key={page} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {current.map((c) => (
-                <m.button
+        {/* Category Filters */}
+        <ScrollReveal delay={0.1}>
+          <div className="flex gap-2 overflow-x-auto pb-3 mb-8 scrollbar-thin">
+            {CERTIFICATE_CATEGORIES.map((cat) => {
+              const isSelected = filter === cat
+              return (
+                <button
+                  key={cat}
                   type="button"
-                  key={c.id}
-                  variants={itemVariants}
-                  whileHover={{ y: -6, scale: 1.01 }}
-                  whileTap={{ scale: 0.99 }}
-                  className="text-left p-4 rounded-2xl bg-theme border-theme shadow-theme cursor-pointer transition hover-theme w-full min-w-0"
-                  onClick={() => setActive(c)}
+                  onClick={() => handleFilterChange(cat)}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition border ${
+                    isSelected
+                      ? 'bg-[#39D98A] text-black border-[#39D98A] font-semibold'
+                      : 'bg-[#151C25] text-[#A1AAB5] border-[#26313D] hover:text-white hover:border-[#384858]'
+                  }`}
                 >
-                    <div className="relative h-44 sm:h-52 overflow-hidden rounded-2xl mb-4 bg-theme">
-                    <img src={c.image} alt={c.title} loading="lazy" className="w-full h-full object-cover" />
-                    <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 to-transparent" />
-                    
-                    <div className="absolute right-3 top-3 rounded-full bg-emerald-500/90 p-2 shadow-lg shadow-emerald-500/20">
-                      <BadgeCheck size={16} className="text-white" />
-                    </div>
+                  {cat}
+                </button>
+              )
+            })}
+          </div>
+        </ScrollReveal>
+
+        {/* Certificate Cards Grid (Showing 6 per page) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {displayedCertificates.map((cert, idx) => (
+            <ScrollReveal key={cert.id} delay={(idx % 3) * 0.08} className="h-full">
+              <div
+                className="clean-card p-4 flex flex-col justify-between group cursor-pointer h-full"
+                onClick={() => setActive(cert)}
+              >
+                <div>
+                  {/* Image Preview Thumbnail */}
+                  <div className="relative h-44 rounded-md overflow-hidden bg-[#10151C] border border-[#26313D] mb-3.5">
+                    <img
+                      src={cert.image}
+                      alt={cert.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-102 transition duration-200"
+                    />
+                    {cert.verified && (
+                      <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-[#151C25]/90 border border-[#26313D] text-[10px] text-[#39D98A] font-mono flex items-center gap-1">
+                        <CheckCircle size={11} />
+                        <span>Verified</span>
+                      </div>
+                    )}
                   </div>
-                  <div>
-                    <div className="mb-2">
-                      <span className="inline-flex items-center px-3 py-1 rounded-full text-xs text-muted bg-theme border border-theme">{c.category}</span>
-                    </div>
-                    <div className="flex items-start justify-between gap-3">
-                      <h3 className="text-theme font-semibold text-lg leading-snug">{c.title}</h3>
-                        <span className="text-[11px] uppercase tracking-[0.25em] text-muted pt-1">Open</span>
-                    </div>
-                      <p className="text-sm text-muted mt-1">{c.issuer}</p>
-                      <p className="text-sm text-muted mt-3 line-clamp-2">{c.desc}</p>
+
+                  <div className="flex items-center justify-between text-xs text-[#6B7785] mb-1 font-mono">
+                    <span>{cert.category}</span>
+                    <span>{cert.date}</span>
                   </div>
-                </m.button>
-              ))}
-            </m.div>
-          </AnimatePresence>
-        </div>
 
-        {/* Pagination UI */}
-        <div className="mt-5 text-xs sm:text-sm text-gray-300 text-center">{
-          (() => {
-            const start = filteredCertificates.length === 0 ? 0 : (page - 1) * pageSize + 1
-            const end = Math.min(page * pageSize, filteredCertificates.length)
-            return `Showing ${start}-${end} of ${filteredCertificates.length} certificates`
-          })()
-        }</div>
+                  <h3 className="text-base font-bold text-[#F1F5F9] group-hover:text-[#39D98A] transition leading-snug mb-1">
+                    {cert.title}
+                  </h3>
 
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-          <button type="button" onClick={() => go(page - 1)} disabled={page === 1} className={`px-2 sm:px-3 py-1.5 text-sm rounded transition ${page === 1 ? 'bg-white/10 text-gray-500' : 'bg-white/5 text-gray-200 hover:bg-white/10'}`}>Previous</button>
+                  <div className="text-xs text-[#A1AAB5] font-medium mb-2">
+                    {cert.issuer}
+                  </div>
 
-          {Array.from({ length: totalPages }).map((_, i) => (
-            <button type="button" key={i} onClick={() => go(i + 1)} className={`px-2.5 sm:px-3 py-1.5 text-sm rounded transition ${page === i + 1 ? 'bg-indigo-600 text-white' : 'bg-white/5 text-gray-200 hover:bg-white/10'}`}>{i + 1}</button>
+                  <p className="text-xs text-[#6B7785] leading-relaxed line-clamp-2">
+                    {cert.desc}
+                  </p>
+                </div>
+
+                {/* Card Footer */}
+                <div className="mt-4 pt-3 border-t border-[#26313D] flex items-center justify-between text-xs">
+                  <span className="text-[#6B7785] font-mono text-[11px] truncate max-w-[180px]">
+                    {cert.credentialId ? `ID: ${cert.credentialId}` : cert.type || 'Certificate'}
+                  </span>
+
+                  <span className="text-[#39D98A] group-hover:underline font-medium inline-flex items-center gap-1">
+                    <Eye size={13} />
+                    <span>View Details</span>
+                  </span>
+                </div>
+              </div>
+            </ScrollReveal>
           ))}
-
-          <button type="button" onClick={() => go(page + 1)} disabled={page === totalPages} className={`px-2 sm:px-3 py-1.5 text-sm rounded transition ${page === totalPages ? 'bg-white/10 text-gray-500' : 'bg-white/5 text-gray-200 hover:bg-white/10'}`}>Next</button>
         </div>
 
+        {/* Empty Search State */}
+        {filtered.length === 0 && (
+          <div className="text-center py-12 clean-card">
+            <p className="text-sm text-[#A1AAB5]">No certificates found matching &quot;{search}&quot;</p>
+            <button
+              type="button"
+              onClick={() => {
+                setFilter('All')
+                setSearch('')
+                setCurrentPage(1)
+              }}
+              className="mt-2 text-xs text-[#39D98A] underline"
+            >
+              Reset search
+            </button>
+          </div>
+        )}
+
+        {/* Pagination Controls (Prev, 1, 2, 3..., Next) */}
+        {totalPages > 1 && (
+          <div className="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-[#26313D]">
+            <div className="text-xs text-[#6B7785] font-mono">
+              Showing {startIndex + 1}–{Math.min(startIndex + ITEMS_PER_PAGE, filtered.length)} of {filtered.length} certificates (Page {safeCurrentPage} of {totalPages})
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              {/* Prev Button */}
+              <button
+                type="button"
+                onClick={() => goToPage(Math.max(safeCurrentPage - 1, 1))}
+                disabled={safeCurrentPage === 1}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 transition border ${
+                  safeCurrentPage === 1
+                    ? 'opacity-40 cursor-not-allowed border-[#26313D] text-[#6B7785] bg-[#151C25]'
+                    : 'border-[#26313D] text-[#A1AAB5] bg-[#151C25] hover:text-white hover:border-[#384858]'
+                }`}
+                aria-label="Previous page"
+              >
+                <ChevronLeft size={14} />
+                <span>Prev</span>
+              </button>
+
+              {/* Numbered Page Buttons: 1, 2, 3... */}
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => {
+                const isActive = pageNum === safeCurrentPage
+                return (
+                  <button
+                    key={pageNum}
+                    type="button"
+                    onClick={() => goToPage(pageNum)}
+                    className={`w-8 h-8 rounded-lg text-xs font-medium transition border ${
+                      isActive
+                        ? 'bg-[#39D98A] text-black border-[#39D98A] font-semibold shadow-sm'
+                        : 'bg-[#151C25] text-[#A1AAB5] border-[#26313D] hover:text-white hover:border-[#384858]'
+                    }`}
+                    aria-label={`Page ${pageNum}`}
+                    aria-current={isActive ? 'page' : undefined}
+                  >
+                    {pageNum}
+                  </button>
+                )
+              })}
+
+              {/* Next Button */}
+              <button
+                type="button"
+                onClick={() => goToPage(Math.min(safeCurrentPage + 1, totalPages))}
+                disabled={safeCurrentPage === totalPages}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 transition border ${
+                  safeCurrentPage === totalPages
+                    ? 'opacity-40 cursor-not-allowed border-[#26313D] text-[#6B7785] bg-[#151C25]'
+                    : 'border-[#26313D] text-[#A1AAB5] bg-[#151C25] hover:text-white hover:border-[#384858]'
+                }`}
+                aria-label="Next page"
+              >
+                <span>Next</span>
+                <ChevronRight size={14} />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Modal */}
         <CertificateModal open={!!active} onClose={() => setActive(null)} cert={active} />
       </div>
     </section>

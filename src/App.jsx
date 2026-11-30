@@ -1,12 +1,13 @@
-import React, { useEffect } from 'react'
-import { LazyMotion, domAnimation, m } from 'framer-motion'
+import { useEffect } from 'react'
+import { LazyMotion, domAnimation } from 'framer-motion'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import About from './components/About'
 import Skills from './components/Skills'
 import Projects from './components/ProjectsAdvanced'
 import Certificates from './components/Certificates'
-// Services section removed
+import EducationExperience from './components/EducationExperience'
+import GithubActivity from './components/GithubActivity'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 
@@ -19,18 +20,20 @@ export default function App() {
 
   return (
     <LazyMotion features={domAnimation}>
-      <m.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="min-h-screen overflow-x-clip w-full" style={{ background: 'var(--bg)', color: 'var(--text)' }}>
+      <div className="min-h-screen bg-[#0B0F14] text-[#F1F5F9] overflow-x-clip w-full selection:bg-[#39D98A]/20 selection:text-[#39D98A]">
         <Navbar />
-        <main className="pt-16 sm:pt-20 w-full overflow-x-clip">
+        <main className="w-full overflow-x-clip">
           <Hero />
           <About />
           <Skills />
           <Projects />
           <Certificates />
+          <EducationExperience />
+          <GithubActivity />
           <Contact />
-          <Footer />
         </main>
-      </m.div>
+        <Footer />
+      </div>
     </LazyMotion>
   )
 }

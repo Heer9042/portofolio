@@ -1,247 +1,331 @@
-import { useState, useEffect, useRef } from 'react'
-import { m } from 'framer-motion'
-import PropTypes from 'prop-types'
-import MotionButton from './ui/MotionButton'
-import { FaCode, FaShieldAlt, FaServer, FaLayerGroup } from 'react-icons/fa'
-import { HiOutlineX } from 'react-icons/hi'
-import { STRUCTURED, TECHNICAL_SKILLS, CYBERSECURITY_SKILLS, SERVER_HARDWARE_SKILLS } from '../data/skills'
+import { useState, useMemo } from 'react'
+import { SKILLS_DATA, SKILL_CATEGORIES } from '../data/skills'
+import { Server, Shield, Globe, Terminal, Cpu, Layers, ArrowRight, CheckCircle2, Sparkles } from 'lucide-react'
+import ScrollReveal from './ScrollReveal'
+import SkillsModal from './SkillsModal'
 
-
-
-const container = {
-  hidden: { opacity: 0, y: 10 },
-  show: { opacity: 1, y: 0, transition: { staggerChildren: 0.06 } },
+const DOMAIN_DETAILS = {
+  All: {
+    icon: Layers,
+    label: 'All Disciplines',
+    shortName: 'All Domains',
+    tagline: 'Comprehensive overview of 40 practical skills across security, systems, development, and networking.',
+    count: 40,
+  },
+  Cybersecurity: {
+    icon: Shield,
+    label: 'Cybersecurity & Defensive Operations',
+    shortName: 'Cybersecurity',
+    tagline: 'Defensive security, packet inspection with Wireshark, web security (OWASP Top 10), and TryHackMe labs.',
+    count: 11,
+  },
+  'Server Administration': {
+    icon: Server,
+    label: 'Server Administration & Infrastructure',
+    shortName: 'Server Admin',
+    tagline: 'Windows Server 2022/2025, Active Directory Domain Services, Group Policy, and virtualization.',
+    count: 9,
+  },
+  'Web Development': {
+    icon: Globe,
+    label: 'Full-Stack Web Development',
+    shortName: 'Web Dev',
+    tagline: 'Modern front-end applications with React and Tailwind, coupled with PHP and MySQL database backends.',
+    count: 9,
+  },
+  Programming: {
+    icon: Terminal,
+    label: 'Programming & Scripting',
+    shortName: 'Programming',
+    tagline: 'Custom administrative scripts, system tools, and backend utilities engineered in Python, PowerShell, Batch, and Bash.',
+    count: 5,
+  },
+  'Hardware & Networking': {
+    icon: Cpu,
+    label: 'Hardware & Network Architecture',
+    shortName: 'Hardware & Net',
+    tagline: 'Custom PC assembly, hardware diagnostics, IPv4 subnetting, and network troubleshooting.',
+    count: 6,
+  },
 }
 
-function SkillBar({ label, value }) {
-  const barRef = useRef(null)
-
-  return (
-    <div>
-      <div className="flex justify-between text-xs text-muted mb-1">
-        <span>{label}</span>
-        <span>{value}%</span>
-      </div>
-      <div className="w-full bg-theme h-2 rounded-full overflow-hidden">
-        <m.div
-          ref={barRef}
-          className="h-full bg-gradient-to-r from-indigo-400 to-pink-500"
-          initial={{ width: '0%' }}
-          whileInView={{ width: `${value}%` }}
-          viewport={{ once: true, amount: 0.6 }}
-          transition={{ duration: 0.9, ease: 'easeOut' }}
-          onViewportEnter={() => { if (barRef.current) barRef.current.style.willChange = 'width' }}
-          onAnimationComplete={() => { if (barRef.current) barRef.current.style.willChange = '' }}
-        />
-      </div>
-    </div>
-  )
-}
-
-SkillBar.propTypes = {
-  label: PropTypes.string.isRequired,
-  value: PropTypes.number.isRequired,
-}
-
-function parseStructured(text) {
-  return text
-    .trim()
-    .split('\n\n')
-    .map((block) => {
-      const lines = block.split('\n').flatMap((l) => {
-        const trimmed = l.trim()
-        return trimmed ? [trimmed] : []
-      })
-      const title = lines[0] || ''
-      const items = lines.slice(1).flatMap((l) => {
-        const cleaned = l.replace(/^[-+\s]*/g, '').trim()
-        return cleaned ? [cleaned] : []
-      })
-      return { title, items }
-    })
+const LEVEL_STYLES = {
+  'Good Understanding': {
+    badge: 'text-[#39D98A] bg-[#39D98A]/10 border-[#39D98A]/30',
+    dot: 'bg-[#39D98A]',
+  },
+  Intermediate: {
+    badge: 'text-[#38BDF8] bg-[#38BDF8]/10 border-[#38BDF8]/30',
+    dot: 'bg-[#38BDF8]',
+  },
+  'Active Practice': {
+    badge: 'text-[#A78BFA] bg-[#A78BFA]/10 border-[#A78BFA]/30',
+    dot: 'bg-[#A78BFA]',
+  },
+  Learning: {
+    badge: 'text-[#F59E0B] bg-[#F59E0B]/10 border-[#F59E0B]/30',
+    dot: 'bg-[#F59E0B]',
+  },
 }
 
 export default function Skills() {
-  const [modalOpen, setModalOpen] = useState(false)
+  const [selectedFilter, setSelectedFilter] = useState('Core')
+  const [isModalOpen, setIsModalOpen] = useState(false)
 
-  useEffect(() => {
-    function onKey(e) {
-      if (e.key === 'Escape') {
-        setModalOpen(false)
-      }
+  // Filter skills for the main page view
+  const displayedSkills = useMemo(() => {
+    if (selectedFilter === 'Core') {
+      return SKILLS_DATA.filter((s) => s.featured)
     }
-    if (modalOpen) window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [modalOpen])
+    return SKILLS_DATA.filter((s) => s.category === selectedFilter)
+  }, [selectedFilter])
 
   return (
-    <m.section id="skills" className="py-12 sm:py-16 md:py-20 relative w-full overflow-hidden" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.7 }}>
-      <div className="max-w-6xl 3xl:max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 relative w-full">
-        <div aria-hidden className="absolute inset-0 -z-10 pointer-events-none overflow-hidden">
-          <div className="absolute -inset-x-40 -top-40 -bottom-20 blur-3xl opacity-40" style={{ background: 'radial-gradient(600px 400px at 10% 20%, rgba(0,187,255,0.12), transparent 8%), radial-gradient(600px 400px at 90% 80%, rgba(255,0,170,0.08), transparent 10%)' }} />
-        </div>
-        <m.h2 initial={{ opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="text-heading font-bold bold-effect mb-4 sm:mb-6">Skills</m.h2>
-
-        <m.div variants={container} initial="hidden" whileInView="show" viewport={{ once: true }} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-6">
-          {/* Microsoft Server & Hardware Card */}
-          <m.div variants={{ hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0 } }} whileHover={{ scale: 1.02 }} className="p-4 sm:p-6 rounded-2xl glass-theme border-theme shadow-theme min-w-0 flex flex-col justify-between">
-            <div>
-              <div className="flex items-start gap-3 mb-4">
-                <div className="p-3 rounded-md bg-theme text-[var(--primary)] border-theme shrink-0"><FaServer size={20} /></div>
-                <div className="min-w-0">
-                  <h3 className="font-semibold text-lg sm:text-xl">Server & Hardware</h3>
-                  <p className="text-sm text-gray-300">Microsoft Server, Active Directory, hardware assembly, diagnostics & virtualization.</p>
-                </div>
+    <section id="skills" className="py-20 bg-[#0B0F14]" aria-label="Technical Skills">
+      <div className="section-container">
+        {/* Section Header */}
+        <ScrollReveal>
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#151C25] border border-[#26313D] text-[11px] font-mono text-[#39D98A] uppercase tracking-wider mb-3">
+                <Sparkles size={12} />
+                <span>Core Competencies • 40 Skills Catalog</span>
               </div>
-
-              <div className="grid grid-cols-1 gap-3">
-                {SERVER_HARDWARE_SKILLS.map((sh) => (
-                  <div key={sh.label}>
-                    <div className="flex items-center justify-between mb-1">
-                      <div className="font-medium text-xs sm:text-sm">{sh.label}</div>
-                      <div className="text-xs text-muted">{sh.value}%</div>
-                    </div>
-                    <div className="w-full bg-theme h-2 rounded-full overflow-hidden mb-1">
-                      <m.div
-                        className="h-full"
-                        initial={{ width: '0%' }}
-                        whileInView={{ width: `${sh.value}%` }}
-                        viewport={{ once: true, amount: 0.6 }}
-                        transition={{ duration: 0.9, ease: 'easeOut' }}
-                        style={{ width: `${sh.value}%`, background: 'linear-gradient(90deg,#06b6d4,#3b82f6)' }}
-                      />
-                    </div>
-                    <p className="text-xs text-muted">{sh.description || ''}</p>
-                  </div>
-                ))}
-              </div>
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-heading text-[#F1F5F9] tracking-tight">
+                Skills
+              </h2>
+              <p className="mt-2 text-xs sm:text-sm text-[#A1AAB5] leading-relaxed">
+                Practical capabilities across server infrastructure, defensive security, web systems, and networking—acquired through hands-on virtual labs, CTF rooms, and real-world project deployments.
+              </p>
             </div>
-          </m.div>
 
-          {/* Cybersecurity Card */}
-          <m.div variants={{ hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0 } }} whileHover={{ scale: 1.02 }} className="p-4 sm:p-6 rounded-2xl glass-theme border-theme shadow-theme min-w-0 flex flex-col justify-between">
-            <div>
-              <div className="flex flex-col gap-4 mb-4">
-                <div className="flex items-start gap-3 min-w-0">
-                  <div className="p-3 rounded-md bg-theme text-[var(--primary)] border-theme shrink-0"><FaShieldAlt size={20} /></div>
-                  <div className="min-w-0">
-                    <h3 className="font-semibold text-lg sm:text-xl">Cybersecurity</h3>
-                    <p className="text-sm text-gray-300">Hands-on learning and practical tools for web security and ethical hacking.</p>
-                  </div>
-                </div>
-
-                <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 w-full">
-                  <a href="https://tryhackme.com" target="_blank" rel="noopener noreferrer" aria-label="TryHackMe" className="flex-1 min-w-0">
-                    <MotionButton className="w-full px-4 py-2.5 min-h-[44px] bg-[var(--primary)] text-black rounded-md flex items-center justify-center gap-2 text-sm font-medium shadow-sm hover:shadow-md touch-target" title="TryHackMe">
-                      <span>TryHackMe</span>
-                    </MotionButton>
-                  </a>
-
-                  <a href="https://www.hackthebox.com" target="_blank" rel="noopener noreferrer" aria-label="Hack The Box" className="flex-1 min-w-0">
-                    <MotionButton className="w-full px-4 py-2.5 min-h-[44px] bg-[var(--primary)] text-black rounded-md flex items-center justify-center gap-2 text-sm font-medium shadow-sm hover:shadow-md touch-target" title="Hack The Box">
-                      <span>Hack The Box</span>
-                    </MotionButton>
-                  </a>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-3">
-                {CYBERSECURITY_SKILLS.map((c) => (
-                  <div key={c.label}>
-                    <div className="flex items-center justify-between mb-1">
-                      <div className="font-medium text-xs sm:text-sm">{c.label}</div>
-                      <div className="text-xs text-muted">{c.value}%</div>
-                    </div>
-                    <div className="w-full bg-theme h-2 rounded-full overflow-hidden mb-1">
-                      <m.div
-                        className="h-full"
-                        initial={{ width: '0%' }}
-                        whileInView={{ width: `${c.value}%` }}
-                        viewport={{ once: true, amount: 0.6 }}
-                        transition={{ duration: 0.9, ease: 'easeOut' }}
-                        style={{ width: `${c.value}%`, background: 'linear-gradient(90deg,#f59e0b,#ec4899)' }}
-                      />
-                    </div>
-                    <p className="text-xs text-muted">{c.description || ''}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </m.div>
-
-          {/* Technical Development Card */}
-          <m.div variants={{ hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0 } }} whileHover={{ scale: 1.02 }} className="p-5 rounded-2xl glass-theme border-theme shadow-theme min-w-0 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center gap-3 mb-3">
-                <div className="p-2 rounded-md bg-theme text-[var(--primary)] border-theme"><FaCode size={18} /></div>
-                <div>
-                  <h3 className="font-semibold text-lg">Technical</h3>
-                  <p className="text-xs text-gray-300">Web frameworks, development languages & databases.</p>
-                </div>
-              </div>
-              <div className="space-y-3">
-                {TECHNICAL_SKILLS.map((t) => (
-                  <SkillBar key={t.label} label={t.label} value={t.value} />
-                ))}
-              </div>
-            </div>
-          </m.div>
-        </m.div>
-
-        <div className="flex items-center gap-3 mb-4">
-          <MotionButton onClick={() => setModalOpen(true)} className="px-5 py-2.5 min-h-[44px] bg-[var(--primary)] text-black font-semibold rounded-lg shadow-sm hover:shadow-md touch-target flex items-center gap-2">
-            <FaLayerGroup size={16} />
-            <span>Explore Complete Skill Matrix</span>
-          </MotionButton>
-        </div>
-
-        {modalOpen && (
-          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
-            <button type="button" aria-label="Close skills modal" className="absolute inset-0 bg-black/75 backdrop-blur-md" onClick={() => setModalOpen(false)} />
-            <m.div initial={{ y: 20, opacity: 0, scale: 0.96 }} animate={{ y: 0, opacity: 1, scale: 1 }} transition={{ duration: 0.2 }} className="relative max-w-4xl w-full max-h-[88vh] mx-auto p-5 sm:p-7 rounded-2xl glass-theme border-theme shadow-2xl overflow-hidden flex flex-col z-10" role="dialog" aria-modal="true" aria-labelledby="skills-modal-title">
-              <button type="button" aria-label="Close" onClick={() => setModalOpen(false)} className="absolute right-4 top-4 text-gray-400 hover:text-white p-2 rounded-lg bg-theme border-theme touch-target z-20 transition">
-                <HiOutlineX size={20} />
+            {/* CTA to Open Full Skills Catalog Popup */}
+            <div className="flex items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(true)}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#151C25] hover:bg-[#1a232e] border border-[#39D98A]/40 text-[#39D98A] text-xs font-semibold hover:border-[#39D98A] transition shadow-[0_0_15px_rgba(57,217,138,0.08)] group"
+              >
+                <Layers size={14} className="group-hover:scale-110 transition-transform" />
+                <span>View Full Catalog (40 Skills)</span>
+                <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
               </button>
+            </div>
+          </div>
+        </ScrollReveal>
 
-              <div className="pb-4 mb-4 border-b border-white/10 shrink-0 pr-10">
-                <h3 id="skills-modal-title" className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
-                  <FaLayerGroup className="text-[var(--primary)] shrink-0" size={20} />
-                  <span>Technical & Systems Competencies Matrix</span>
+        {/* Quick Filter Bar (Core Skills + Domain Selectors) */}
+        <ScrollReveal delay={0.08}>
+          <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-6 scrollbar-thin">
+            {/* Core Skills Button */}
+            <button
+              type="button"
+              onClick={() => setSelectedFilter('Core')}
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 shrink-0 ${
+                selectedFilter === 'Core'
+                  ? 'bg-[#39D98A] text-black shadow-[0_0_15px_rgba(57,217,138,0.2)]'
+                  : 'bg-[#151C25] text-[#A1AAB5] border border-[#26313D] hover:text-[#F1F5F9] hover:border-[#384858]'
+              }`}
+            >
+              <Sparkles size={14} className={selectedFilter === 'Core' ? 'text-black' : 'text-[#39D98A]'} />
+              <span>Core Skills</span>
+              <span
+                className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+                  selectedFilter === 'Core' ? 'bg-black/20 text-black' : 'bg-[#10151C] text-[#39D98A]'
+                }`}
+              >
+                Primary
+              </span>
+            </button>
+
+            {/* Individual Domain Tabs */}
+            {SKILL_CATEGORIES.filter((c) => c !== 'All').map((cat) => {
+              const info = DOMAIN_DETAILS[cat]
+              if (!info) return null
+              const Icon = info.icon
+              const isSelected = selectedFilter === cat
+
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedFilter(cat)}
+                  className={`px-3 py-2 rounded-xl text-xs font-medium transition flex items-center gap-2 shrink-0 ${
+                    isSelected
+                      ? 'bg-[#151C25] text-[#39D98A] border border-[#39D98A] shadow-[0_0_15px_rgba(57,217,138,0.1)]'
+                      : 'bg-[#10151C] text-[#A1AAB5] border border-[#26313D] hover:text-[#F1F5F9] hover:bg-[#151C25]'
+                  }`}
+                >
+                  <Icon size={13} />
+                  <span>{info.shortName}</span>
+                  <span className="text-[10px] font-mono text-[#6B7785] bg-[#151C25] px-1.5 py-0.2 rounded">
+                    {info.count}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </ScrollReveal>
+
+        {/* Active Context Banner */}
+        <ScrollReveal delay={0.12}>
+          <div className="p-3.5 sm:p-4 rounded-xl bg-[#151C25] border border-[#26313D] mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#10151C] border border-[#26313D] flex items-center justify-center text-[#39D98A] shrink-0">
+                {selectedFilter === 'Core' ? <Sparkles size={17} /> : (DOMAIN_DETAILS[selectedFilter]?.icon ? (() => {
+                  const Icon = DOMAIN_DETAILS[selectedFilter].icon
+                  return <Icon size={17} />
+                })() : <Layers size={17} />)}
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-xs sm:text-sm font-bold text-[#F1F5F9] truncate">
+                  {selectedFilter === 'Core' ? 'Core Competencies & Primary Stack' : DOMAIN_DETAILS[selectedFilter]?.label}
                 </h3>
-                <p className="text-xs sm:text-sm text-gray-300 mt-1">
-                  Comprehensive inventory of software development, server administration, hardware diagnostics & security capabilities.
+                <p className="text-[11px] sm:text-xs text-[#A1AAB5] truncate">
+                  {selectedFilter === 'Core'
+                    ? 'Highlighted primary technical competencies across cybersecurity, systems administration, and web engineering.'
+                    : DOMAIN_DETAILS[selectedFilter]?.tagline}
                 </p>
               </div>
+            </div>
 
-              <div className="flex-1 overflow-y-auto pr-1 text-sm text-theme min-h-0 space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {parseStructured(STRUCTURED).map((sec) => (
-                    <div key={sec.title} className="p-4 rounded-xl glass-theme border-theme flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center justify-between pb-2 mb-3 border-b border-white/10">
-                          <h4 className="text-sm sm:text-base font-semibold text-white">{sec.title}</h4>
-                          <span className="text-xs px-2 py-0.5 rounded-full bg-theme text-indigo-300 border-theme font-medium shrink-0">
-                            {sec.items.length} items
-                          </span>
-                        </div>
-                        <ul className="space-y-2 mt-1">
-                          {sec.items.map((it) => (
-                            <li key={`${sec.title}-${it}`} className="flex items-start gap-2.5 text-xs sm:text-sm text-gray-300 leading-snug">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)] shrink-0 mt-1.5" />
-                              <span>{it}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="text-[11px] text-[#8E9CAE] font-mono">
+                Showing <strong className="text-[#39D98A] font-semibold">{displayedSkills.length}</strong> skills
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(true)}
+                className="text-[11px] font-mono text-[#38BDF8] hover:underline ml-2"
+              >
+                Browse all 40 →
+              </button>
+            </div>
+          </div>
+        </ScrollReveal>
+
+        {/* Responsive Skill Cards Grid (Showing Top 9 or Category Skills) */}
+        <ScrollReveal delay={0.16}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+            {displayedSkills.map((skill) => {
+              const levelConfig = LEVEL_STYLES[skill.level] || LEVEL_STYLES.Learning
+              const domainCategoryInfo = DOMAIN_DETAILS[skill.category]
+              const CategoryIcon = domainCategoryInfo?.icon || Shield
+
+              return (
+                <div
+                  key={skill.name}
+                  className="bg-[#151C25] border border-[#26313D] rounded-xl p-4 sm:p-5 flex flex-col justify-between hover:border-[#39D98A]/50 transition-all duration-200 group hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)]"
+                >
+                  <div>
+                    {/* Top Bar: Domain Chip and Level Badge */}
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#8E9CAE] truncate">
+                        <CategoryIcon size={12} className="text-[#39D98A] shrink-0" />
+                        <span className="truncate">{skill.category}</span>
+                      </span>
+
+                      <span
+                        className={`text-[10px] font-mono px-2 py-0.5 rounded border inline-flex items-center gap-1.5 shrink-0 font-medium ${levelConfig.badge}`}
+                      >
+                        <span className={`w-1.5 h-1.5 rounded-full ${levelConfig.dot}`} />
+                        <span>{skill.level}</span>
+                      </span>
                     </div>
-                  ))}
+
+                    {/* Skill Name */}
+                    <h4 className="text-sm sm:text-base font-bold text-[#F1F5F9] group-hover:text-[#39D98A] transition-colors mb-2">
+                      {skill.name}
+                    </h4>
+
+                    {/* Practical Description */}
+                    <p className="text-xs text-[#A1AAB5] leading-relaxed mb-3">
+                      {skill.description}
+                    </p>
+                  </div>
+
+                  {/* Practical Keyword Tags */}
+                  {skill.tags && skill.tags.length > 0 && (
+                    <div className="pt-3 border-t border-[#26313D]/60 flex flex-wrap gap-1.5 mt-1">
+                      {skill.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="text-[10px] font-mono bg-[#10151C] text-[#8E9CAE] border border-[#26313D] px-1.5 py-0.5 rounded hover:text-[#F1F5F9] transition"
+                        >
+                          #{tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
+              )
+            })}
+          </div>
+        </ScrollReveal>
+
+        {/* "Show More / Pop Box" Interactive Callout Card */}
+        <ScrollReveal delay={0.2}>
+          <div className="mt-8 p-6 rounded-2xl bg-gradient-to-r from-[#151C25] via-[#121922] to-[#151C25] border border-[#39D98A]/30 flex flex-col sm:flex-row items-center justify-between gap-5 shadow-[0_4px_25px_rgba(0,0,0,0.4)]">
+            <div className="flex items-start sm:items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-[#10151C] border border-[#39D98A]/40 flex items-center justify-center text-[#39D98A] shrink-0">
+                <Layers size={24} />
               </div>
-            </m.div>
-          </m.div>
-        )}
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <h3 className="text-base sm:text-lg font-bold text-[#F1F5F9]">
+                    Explore Full Skills Catalog ({SKILLS_DATA.length} Skills)
+                  </h3>
+                  <span className="px-2 py-0.5 rounded-full bg-[#39D98A]/20 text-[#39D98A] text-[10px] font-mono font-semibold">
+                    Interactive Popup
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-[#A1AAB5] leading-relaxed max-w-xl">
+                  Inspect the complete repository of {SKILLS_DATA.length} technical skills across 5 domains—including Cloud Security (CWL-CSF), Blue Team (CWL-BTF), Linux Server Administration, DVWA testing, and hardware architecture with instant search and filters.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(true)}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#39D98A] text-black font-semibold text-xs sm:text-sm hover:bg-[#34c77e] transition shrink-0 shadow-[0_0_20px_rgba(57,217,138,0.25)] group cursor-pointer"
+            >
+              <span>Open All Skills Dialog</span>
+              <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
+            </button>
+          </div>
+        </ScrollReveal>
+
+        {/* Honest Proficiency Standards Legend */}
+        <div className="mt-8 pt-6 border-t border-[#26313D] flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs text-[#6B7785]">
+          <div className="flex items-center gap-2 font-medium text-[#A1AAB5]">
+            <CheckCircle2 size={14} className="text-[#39D98A] shrink-0" />
+            <span className="text-xs font-semibold text-[#F1F5F9]">Honest Proficiency Standards:</span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-[11px]">
+            <div className="flex items-center gap-1.5 bg-[#151C25] px-2.5 py-1.5 rounded-lg border border-[#26313D]">
+              <span className="w-2 h-2 rounded-full bg-[#39D98A] shrink-0" />
+              <span><strong className="text-[#F1F5F9]">Good Understanding:</strong> Core lab &amp; setup mastery</span>
+            </div>
+            <div className="flex items-center gap-1.5 bg-[#151C25] px-2.5 py-1.5 rounded-lg border border-[#26313D]">
+              <span className="w-2 h-2 rounded-full bg-[#38BDF8] shrink-0" />
+              <span><strong className="text-[#F1F5F9]">Intermediate:</strong> Project &amp; tool experience</span>
+            </div>
+            <div className="flex items-center gap-1.5 bg-[#151C25] px-2.5 py-1.5 rounded-lg border border-[#26313D]">
+              <span className="w-2 h-2 rounded-full bg-[#A78BFA] shrink-0" />
+              <span><strong className="text-[#F1F5F9]">Active Practice:</strong> CTF rooms &amp; ongoing labs</span>
+            </div>
+            <div className="flex items-center gap-1.5 bg-[#151C25] px-2.5 py-1.5 rounded-lg border border-[#26313D]">
+              <span className="w-2 h-2 rounded-full bg-[#F59E0B] shrink-0" />
+              <span><strong className="text-[#F1F5F9]">Learning:</strong> Studying concepts &amp; theory</span>
+            </div>
+          </div>
+        </div>
       </div>
-    </m.section>
+
+      {/* Full All-Skills Pop Box / Modal Dialog */}
+      <SkillsModal open={isModalOpen} onClose={() => setIsModalOpen(false)} />
+    </section>
   )
 }
-

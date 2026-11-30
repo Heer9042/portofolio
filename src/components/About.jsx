@@ -1,148 +1,164 @@
-import { useEffect, useState } from 'react'
-import PropTypes from 'prop-types'
-import { m } from 'framer-motion'
-
-const stats = [
-  { label: 'Projects', value: 10, suffix: '+' },
-  { label: 'Certificates', value: 10, suffix: '+' },
-  { label: 'Skills', value: 20, suffix: '+' },
-  { label: 'Experience', value: 1.5, suffix: '+ yrs', live: true, precision: 1 },
-]
-
-const EXPERIENCE_START_DATE = new Date('2025-09-01T00:00:00')
-const EXPERIENCE_STEP_MONTHS = 5
-const EXPERIENCE_STEP_VALUE = 1
-
-function getExperienceValue(referenceDate = new Date()) {
-  const monthsElapsed = Math.max(
-    0,
-    (referenceDate.getFullYear() - EXPERIENCE_START_DATE.getFullYear()) * 12
-    + (referenceDate.getMonth() - EXPERIENCE_START_DATE.getMonth())
-    + (referenceDate.getDate() >= EXPERIENCE_START_DATE.getDate() ? 0 : -1),
-  )
-
-  const steps = Math.floor(monthsElapsed / EXPERIENCE_STEP_MONTHS)
-  return Math.min(1.5, EXPERIENCE_STEP_VALUE + (steps * EXPERIENCE_STEP_VALUE))
-}
-
-const githubLanguages = ['JavaScript', 'Python', 'PHP', 'HTML', 'Batchfile', 'CSS', 'PowerShell']
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1, delayChildren: 0.2 },
-  },
-}
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-}
-
-function CountUp({ value, suffix = '', duration = 1200, precision = 0 }) {
-  const [displayValue, setDisplayValue] = useState(0)
-
-  useEffect(() => {
-    let frameId
-    const start = performance.now()
-
-    function tick(now) {
-      const progress = Math.min((now - start) / duration, 1)
-      const nextValue = value * progress
-      setDisplayValue(precision > 0 ? Number(nextValue.toFixed(precision)) : Math.round(nextValue))
-      if (progress < 1) {
-        frameId = requestAnimationFrame(tick)
-      }
-    }
-
-    frameId = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frameId)
-  }, [value, duration, precision])
-
-  return (
-    <>
-      {displayValue}
-      {suffix}
-    </>
-  )
-}
-
-CountUp.propTypes = {
-  value: PropTypes.number.isRequired,
-  suffix: PropTypes.string,
-  duration: PropTypes.number,
-  precision: PropTypes.number,
-}
+import { GraduationCap, Shield, Server, Code, MapPin, User, Award, Globe } from 'lucide-react'
+import ScrollReveal from './ScrollReveal'
 
 export default function About() {
-  const [experienceValue, setExperienceValue] = useState(() => getExperienceValue())
+  const quickFacts = [
+    { label: 'Location', value: 'Surat, Gujarat, India', icon: MapPin },
+    { label: 'Education', value: 'MCA (Pursuing) • BCA (7.09 CGPA)', icon: GraduationCap },
+    { label: 'Certifications', value: 'CWL-CSF & CWL-BTF Certified', icon: Award },
+    { label: 'Open Source', value: '25+ Public Repositories', icon: Code },
+  ]
 
-  useEffect(() => {
-    const updateExperience = () => setExperienceValue(getExperienceValue())
+  const pillars = [
+    {
+      title: 'Defensive Security & Forensics',
+      desc: 'Packet analysis with Wireshark, OWASP Top 10 vulnerability testing on DVWA, and active lab problem-solving on TryHackMe.',
+      icon: Shield,
+    },
+    {
+      title: 'Systems & Active Directory',
+      desc: 'Configuring Windows Server 2022/2025, domain controllers, GPO security baselines, DNS/DHCP, and VMware virtual subnets.',
+      icon: Server,
+    },
+    {
+      title: 'Full-Stack Web Development',
+      desc: 'Building responsive front-end user interfaces with React and Tailwind CSS, coupled with secure PHP and MySQL database backends.',
+      icon: Globe,
+    },
+  ]
 
-    updateExperience()
-    const timer = window.setInterval(updateExperience, 24 * 60 * 60 * 1000)
-
-    return () => window.clearInterval(timer)
-  }, [])
+  const principles = [
+    {
+      title: 'Lab-Verified Practice',
+      desc: 'Every security concept and policy is tested and verified in isolated virtual lab environments.',
+    },
+    {
+      title: 'Security by Design',
+      desc: 'Prioritizing input sanitization, least-privilege permissions, and defensive error handling from day one.',
+    },
+    {
+      title: 'Continuous Progression',
+      desc: 'Regularly solving CTF rooms, reviewing attack write-ups, and advancing enterprise defense skills.',
+    },
+  ]
 
   return (
-    <m.section id="about" className="py-12 sm:py-16 md:py-20 bg-gradient-to-b from-black/0 via-black/20 to-black/0 w-full overflow-hidden" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.7 }}>
-      <div className="max-w-6xl 3xl:max-w-8xl mx-auto px-4 sm:px-6 w-full">
-        <m.h2 initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} viewport={{ once: true }} className="text-heading font-bold mb-6 sm:mb-8 md:mb-12">About</m.h2>
-
-        {/* Main intro + stats grid */}
-        <m.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true }} className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 mb-12">
-          {/* Bio Section */}
-          <m.div variants={itemVariants} className="md:col-span-6 p-5 sm:p-8 rounded-2xl border-theme hover-theme bg-theme text-theme transition">
-            <p className="text-xs uppercase tracking-[0.3em] text-indigo-400 mb-3">Profile</p>
-            <h3 className="text-lg sm:text-xl font-bold mb-3 sm:mb-4">About Heer Patel</h3>
-            <p className="text-sm sm:text-base leading-relaxed mb-4">
-              I'm Heer Patel, an MCA student (having completed BCA) focused on IT systems administration, Microsoft Server management, computer hardware, cybersecurity, and modern web development.
+    <section id="about" className="py-20 bg-[#10151C] border-y border-[#26313D]" aria-label="About Me">
+      <div className="section-container">
+        {/* Section Header */}
+        <ScrollReveal>
+          <div className="max-w-2xl mb-12">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#151C25] border border-[#26313D] text-[11px] font-mono text-[#39D98A] uppercase tracking-wider mb-3">
+              <User size={12} />
+              <span>Personal Profile</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-heading text-[#F1F5F9] tracking-tight">
+              About Me
+            </h2>
+            <p className="mt-2 text-xs sm:text-sm text-[#A1AAB5] leading-relaxed">
+              A security-minded technologist focused on enterprise infrastructure, defensive cybersecurity operations, and practical software engineering.
             </p>
-            <p className="text-sm sm:text-base leading-relaxed">
-              My technical foundation spans Microsoft Windows Server administration, computer hardware assembly & diagnostics, Active Directory, React, JavaScript, Python, PHP, and security testing tools.
-            </p>
+          </div>
+        </ScrollReveal>
 
-            <div className="mt-5 flex flex-wrap gap-2">
-              {githubLanguages.map((lang) => (
-                <span key={lang} className="px-3 py-1 text-xs sm:text-sm rounded-full bg-theme border-theme text-muted">
-                  {lang}
-                </span>
-              ))}
-            </div>
-          </m.div>
+        {/* Main Content Grid: Bio & Focus Pillars */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+          {/* Left Column: Bio & Quick Facts (7 cols) */}
+          <ScrollReveal delay={0.08} className="lg:col-span-7 h-full">
+            <div className="bg-[#151C25] border border-[#26313D] rounded-2xl p-6 sm:p-7 flex flex-col justify-between h-full">
+              <div>
+                <h3 className="text-lg sm:text-xl font-bold font-heading text-[#F1F5F9] mb-4">
+                  Passionate about infrastructure, security, and building reliable tools.
+                </h3>
+                
+                <div className="space-y-3.5 text-xs sm:text-sm text-[#A1AAB5] leading-relaxed">
+                  <p>
+                    I&apos;m <strong className="text-[#F1F5F9]">Heer Patel</strong>, an aspiring cybersecurity specialist and systems enthusiast based in Surat, Gujarat. Currently pursuing my <strong className="text-[#39D98A]">Master of Computer Applications (MCA)</strong> after graduating with a <strong className="text-[#F1F5F9]">BCA (CGPA: 7.09 / 10.00)</strong>, I focus on combining defensive security with practical systems administration.
+                  </p>
+                  <p>
+                    My practical work centers around enterprise Windows Server administration (Active Directory Domain Services, Group Policy, DNS/DHCP), live network packet analysis using Wireshark, and defensive web testing against OWASP Top 10 vulnerabilities. Certified in Cloud Security Fundamentals (CSF) and Blue Team Fundamentals (BTF), I prioritize verified laboratory testing over theoretical claims.
+                  </p>
+                  <p>
+                    Alongside security operations, I actively develop open-source web applications and software tools with React.js, modern JavaScript, Tailwind CSS, PHP, and MySQL—maintaining over 25 public repositories on GitHub.
+                  </p>
+                </div>
+              </div>
 
-          {/* Skills & Highlights */}
-          <m.div variants={itemVariants} className="md:col-span-6 space-y-3">
-            <div className="p-4 sm:p-5 rounded-xl border-theme hover-theme bg-theme text-theme transition">
-              <p className="text-xs sm:text-sm uppercase tracking-widest text-indigo-400 font-semibold mb-2">What I Know</p>
-              <p className="text-sm sm:text-base">Microsoft Server, Active Directory, Hardware assembly & diagnostics, Web development (React, JS, HTML/CSS), Python, PHP, and cybersecurity testing tools.</p>
+              {/* Quick Facts Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-6 mt-6 border-t border-[#26313D]/60">
+                {quickFacts.map((fact) => {
+                  const Icon = fact.icon
+                  return (
+                    <div
+                      key={fact.label}
+                      className="p-2.5 rounded-xl bg-[#10151C] border border-[#26313D] flex items-center gap-2.5"
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-[#151C25] border border-[#26313D] flex items-center justify-center text-[#39D98A] shrink-0">
+                        <Icon size={14} />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-mono text-[#6B7785] uppercase">{fact.label}</div>
+                        <div className="text-xs font-semibold text-[#F1F5F9] truncate">{fact.value}</div>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
             </div>
-            <div className="p-4 sm:p-5 rounded-xl border-theme hover-theme bg-theme text-theme transition">
-              <p className="text-xs sm:text-sm uppercase tracking-widest text-violet-400 font-semibold mb-2">What I Care About</p>
-              <p className="text-sm sm:text-base">Building reliable server infrastructure, maintaining secure computer systems, and creating fast, intuitive web applications.</p>
-            </div>
-            <div className="p-4 sm:p-5 rounded-xl border-theme hover-theme bg-theme text-theme transition">
-              <p className="text-xs sm:text-sm uppercase tracking-widest text-cyan-400 font-semibold mb-2">How I Work</p>
-              <p className="text-sm sm:text-base">I diagnose problems methodically, learn fast, and build hands-on solutions step by step.</p>
-            </div>
-          </m.div>
-        </m.div>
+          </ScrollReveal>
 
-        {/* Stats Section */}
-        <m.div variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true }} className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 md:gap-4">
-          {stats.map((s) => (
-            <m.div key={s.label} variants={itemVariants} whileHover={{ y: -4 }} className="group p-3 sm:p-4 md:p-6 rounded-xl border-theme bg-theme text-theme transition cursor-default shadow-theme min-w-0">
-              <p className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold truncate">
-                <CountUp value={s.live ? experienceValue : s.value} suffix={s.suffix} precision={s.precision} />
-              </p>
-              <p className="text-xs sm:text-sm text-muted mt-2 transition">{s.label}</p>
-            </m.div>
-          ))}
-        </m.div>
+          {/* Right Column: Core Pillars (5 cols) */}
+          <ScrollReveal delay={0.14} className="lg:col-span-5 h-full">
+            <div className="flex flex-col gap-4 h-full">
+              {pillars.map((pillar) => {
+                const Icon = pillar.icon
+                return (
+                  <div
+                    key={pillar.title}
+                    className="bg-[#151C25] border border-[#26313D] rounded-2xl p-5 flex-1 flex flex-col justify-center group hover:border-[#39D98A]/40 transition"
+                  >
+                    <div className="flex items-center gap-3 mb-2">
+                      <div className="w-8 h-8 rounded-lg bg-[#10151C] border border-[#26313D] text-[#39D98A] flex items-center justify-center shrink-0">
+                        <Icon size={16} />
+                      </div>
+                      <h4 className="text-sm sm:text-base font-bold text-[#F1F5F9] group-hover:text-[#39D98A] transition-colors">
+                        {pillar.title}
+                      </h4>
+                    </div>
+                    <p className="text-xs text-[#A1AAB5] leading-relaxed">
+                      {pillar.desc}
+                    </p>
+                  </div>
+                )
+              })}
+            </div>
+          </ScrollReveal>
+        </div>
+
+        {/* Bottom Row: Guiding Principles */}
+        <ScrollReveal delay={0.2}>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {principles.map((pr, idx) => (
+              <div
+                key={pr.title}
+                className="p-4 rounded-xl bg-[#151C25] border border-[#26313D] flex items-start gap-3"
+              >
+                <div className="w-6 h-6 rounded-md bg-[#10151C] border border-[#26313D] text-[#39D98A] flex items-center justify-center shrink-0 mt-0.5 text-xs font-mono font-bold">
+                  0{idx + 1}
+                </div>
+                <div>
+                  <h4 className="text-xs sm:text-sm font-bold text-[#F1F5F9] mb-1 flex items-center gap-1.5">
+                    <span>{pr.title}</span>
+                  </h4>
+                  <p className="text-xs text-[#A1AAB5] leading-relaxed">
+                    {pr.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </ScrollReveal>
       </div>
-    </m.section>
+    </section>
   )
 }

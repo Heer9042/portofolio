@@ -1,96 +1,352 @@
-export const CORE_PROFILE_SKILLS = [
-  { label: 'Fast learner', value: 95 },
-  { label: 'Curious explorer mindset', value: 90 },
-  { label: 'Problem-solving ability', value: 88 },
-  { label: 'Adaptability in new environments', value: 82 },
-  { label: 'Reliable team member', value: 90 },
-  { label: 'Open to learning new technologies', value: 98 },
+export const SKILL_CATEGORIES = [
+  'All',
+  'Cybersecurity',
+  'Server Administration',
+  'Web Development',
+  'Programming',
+  'Hardware & Networking',
 ]
 
-export const SERVER_HARDWARE_SKILLS = [
-  { label: 'Microsoft Windows Server', value: 85, description: 'Server administration, Active Directory, GPO, IIS, and domain management.' },
-  { label: 'Computer Hardware & Assembly', value: 90, description: 'Custom PC building, hardware installation, component selection & maintenance.' },
-  { label: 'Hardware Diagnostics & Repair', value: 85, description: 'Troubleshooting hardware faults, RAM/SSD testing, and thermal management.' },
-  { label: 'Active Directory (AD DS) & GPO', value: 80, description: 'User account roles, group policies, access control & security policies.' },
-  { label: 'Network Infrastructure (DNS/DHCP)', value: 80, description: 'IP addressing, DNS configuration, DHCP server setup & network routing.' },
-  { label: 'Virtualization & VM Setup', value: 75, description: 'Virtual machine management, isolation, and lab environment setup.' },
-  { label: 'System Backup & Recovery', value: 80, description: 'System imaging, backup workflows & OS recovery procedures.' },
+export const SKILLS_DATA = [
+  // ==========================================
+  // CYBERSECURITY (11 skills)
+  // ==========================================
+  {
+    name: 'Active Directory Security (AD DS)',
+    category: 'Server Administration',
+    level: 'Intermediate',
+    featured: true,
+    description: 'Managing users, security groups, organizational units (OUs), Kerberos authentication baselines, and domain join setups in isolated test labs.',
+    tags: ['AD DS', 'OU Management', 'Kerberos Baselines', 'Security Groups'],
+  },
+  {
+    name: 'Wireshark & Packet Analysis',
+    category: 'Cybersecurity',
+    level: 'Intermediate',
+    featured: true,
+    description: 'Capturing live network traffic, protocol filtering (TCP/DNS/HTTP), stream reassembly, spotting unencrypted credentials, and diagnosing connection drops.',
+    tags: ['Wireshark', 'Packet Capture', 'Protocol Analysis', 'TCP Streams'],
+  },
+  {
+    name: 'Web Application Security (OWASP Top 10)',
+    category: 'Cybersecurity',
+    level: 'Learning',
+    featured: true,
+    description: 'Studying and mitigating OWASP Top 10 vulnerabilities, insecure direct object references (IDOR), security misconfigurations, and defensive input validation.',
+    tags: ['OWASP Top 10', 'IDOR', 'Input Validation', 'Security Baselines'],
+  },
+  {
+    name: 'Nmap & Network Reconnaissance',
+    category: 'Cybersecurity',
+    level: 'Intermediate',
+    featured: true,
+    description: 'Scanning local test subnets, analyzing open ports, service version detection, OS fingerprinting, and executing default NSE vulnerability scripts.',
+    tags: ['Nmap', 'Port Scanning', 'SYN/TCP Scans', 'NSE Scripts'],
+  },
+  {
+    name: 'Microsoft Windows Server (2022/2025)',
+    category: 'Server Administration',
+    level: 'Good Understanding',
+    featured: true,
+    description: 'Configuring Windows Server 2022/2025 domain controllers, server roles, shared resource permissions, user administration, and system audit logs.',
+    tags: ['Windows Server', 'Domain Controller', 'Role Management', 'Audit Logs'],
+  },
+  {
+    name: 'Python for Security & Scripting',
+    category: 'Programming',
+    level: 'Intermediate',
+    featured: true,
+    description: 'Developing custom security scripts, multi-threaded subprocess wrappers, network socket tools, log parsing engines, and diagnostic utilities.',
+    tags: ['Python', 'Socket Scripts', 'Log Parsing', 'Subprocesses'],
+  },
+  {
+    name: 'React.js & Modern Web Systems',
+    category: 'Web Development',
+    level: 'Intermediate',
+    featured: true,
+    description: 'Engineering modular front-end architectures with functional components, custom hooks, reactive state workflows, and hardened client-side validation.',
+    tags: ['React.js', 'Hooks & State', 'Vite', 'Component Design'],
+  },
+  {
+    name: 'TryHackMe & Defensive Lab Practice',
+    category: 'Cybersecurity',
+    level: 'Active Practice',
+    featured: true,
+    description: 'Actively solving defensive and offensive rooms, studying CTF methodologies, analyzing exploit write-ups, and completing hands-on challenges.',
+    tags: ['TryHackMe', 'CTF Labs', 'Defensive Rooms', 'Security Challenges'],
+  },
+  {
+    name: 'IP Addressing & Subnetting (IPv4/CIDR)',
+    category: 'Hardware & Networking',
+    level: 'Good Understanding',
+    featured: true,
+    description: 'Calculating IPv4 network and broadcast boundaries, CIDR notation, subnet masks, routing gateways, and distinguishing private vs public IP ranges.',
+    tags: ['IPv4 Subnetting', 'CIDR Notation', 'Private IP Ranges', 'Routing'],
+  },
+
+  // Additional Cybersecurity Skills
+  {
+    name: 'Cloud Security Fundamentals (CSF)',
+    category: 'Cybersecurity',
+    level: 'Intermediate',
+    featured: false,
+    description: 'Certified by CyberWarFare Labs (CSF). Understanding cloud shared responsibility, IAM least-privilege policies, S3 bucket permissions, and misconfiguration risks.',
+    tags: ['Cloud Security', 'IAM Baselines', 'Shared Responsibility', 'CWL-CSF'],
+  },
+  {
+    name: 'Blue Team & Defensive Operations (BTF)',
+    category: 'Cybersecurity',
+    level: 'Intermediate',
+    featured: false,
+    description: 'Certified by CyberWarFare Labs (BTF). Practical defense principles: event log monitoring, endpoint triage, threat detection indicators, and incident containment.',
+    tags: ['Blue Team', 'Log Analysis', 'Threat Indicators', 'CWL-BTF'],
+  },
+  {
+    name: 'Ethical Hacking Fundamentals',
+    category: 'Cybersecurity',
+    level: 'Learning',
+    featured: false,
+    description: 'Studying reconnaissance phases, scanning techniques, vulnerability assessment workflows, defense controls, and legal authorization boundaries.',
+    tags: ['Ethical Hacking', 'Reconnaissance', 'Vulnerability Assessment'],
+  },
+  {
+    name: 'XSS & SQL Injection Defense',
+    category: 'Cybersecurity',
+    level: 'Learning',
+    featured: false,
+    description: 'Practicing how cross-site scripting (XSS) and SQL injection work in controlled environments, and enforcing defense via prepared statements and output encoding.',
+    tags: ['Prepared Statements', 'Reflected XSS', 'SQLi Prevention', 'Sanitization'],
+  },
+  {
+    name: 'Burp Suite (Proxy & Repeater)',
+    category: 'Cybersecurity',
+    level: 'Learning',
+    featured: false,
+    description: 'Interception, inspection, and manipulation of HTTP/HTTPS requests and responses in educational security lab environments.',
+    tags: ['Burp Suite', 'HTTP Proxy', 'Repeater', 'Request Tampering'],
+  },
+  {
+    name: 'Kali Linux Environment',
+    category: 'Cybersecurity',
+    level: 'Intermediate',
+    featured: false,
+    description: 'Operating in Debian-based security distributions, managing network interfaces, utilizing standard security tools, and writing bash helper scripts.',
+    tags: ['Kali Linux', 'Terminal CLI', 'Security Tooling', 'Bash'],
+  },
+  {
+    name: 'DVWA & Lab Vulnerability Testing',
+    category: 'Cybersecurity',
+    level: 'Active Practice',
+    featured: false,
+    description: 'Setting up and testing Damn Vulnerable Web Application (DVWA) to safely observe attack payloads, inspect security headers, and test fixes.',
+    tags: ['DVWA', 'Lab Testing', 'Payload Testing', 'Security Headers'],
+  },
+
+  // ==========================================
+  // SERVER ADMINISTRATION (9 skills)
+  // ==========================================
+  {
+    name: 'Group Policy Objects (GPO)',
+    category: 'Server Administration',
+    level: 'Intermediate',
+    featured: false,
+    description: 'Deploying security baselines, password enforcement, USB drive restrictions, firewall rules, and desktop configurations across domain machines.',
+    tags: ['GPO Rules', 'Security Baselines', 'Password Policies', 'Desktop Hardening'],
+  },
+  {
+    name: 'DNS & DHCP Configuration',
+    category: 'Server Administration',
+    level: 'Good Understanding',
+    featured: false,
+    description: 'Setting up forward/reverse lookup zones, static IP assignments, reservation pools, and DHCP scope options on internal lab networks.',
+    tags: ['DNS Zones', 'DHCP Scopes', 'Static IPs', 'Record Management'],
+  },
+  {
+    name: 'Virtualization (VMware & VirtualBox)',
+    category: 'Server Administration',
+    level: 'Intermediate',
+    featured: false,
+    description: 'Architecting isolated virtual networks, bridged adapters, snapshots, and multi-node test environments for operating system and security experiments.',
+    tags: ['VMware Workstation', 'VirtualBox', 'Isolated Lab VMs', 'Snapshots'],
+  },
+  {
+    name: 'Linux Server Administration',
+    category: 'Server Administration',
+    level: 'Intermediate',
+    featured: false,
+    description: 'Managing Ubuntu and Debian servers, user accounts, sudo privileges, file permissions (chmod/chown), systemd services, and SSH key authentication.',
+    tags: ['Ubuntu/Debian', 'systemctl', 'File Permissions', 'SSH Keys'],
+  },
+  {
+    name: 'PowerShell Remoting & Admin',
+    category: 'Server Administration',
+    level: 'Intermediate',
+    featured: false,
+    description: 'Running remote administrative sessions (WinRM), querying system metrics via WMI/CIM, and scripting bulk user creations in Active Directory.',
+    tags: ['WinRM', 'WMI/CIM', 'Bulk AD Scripts', 'Remote Management'],
+  },
+  {
+    name: 'IIS (Internet Information Services)',
+    category: 'Server Administration',
+    level: 'Learning',
+    featured: false,
+    description: 'Hosting internal web apps on Windows Server, binding ports, managing virtual directories, and testing local TLS certificates.',
+    tags: ['IIS Web Server', 'Port Binding', 'Virtual Dirs', 'Local Testing'],
+  },
+  {
+    name: 'System Backup & Disaster Recovery',
+    category: 'Server Administration',
+    level: 'Good Understanding',
+    featured: false,
+    description: 'Creating system images, configuring scheduled backups using native Windows Server Backup utilities, and executing bare-metal recovery tests.',
+    tags: ['Windows Backup', 'System Images', 'Bare-Metal Recovery', 'Restore Tests'],
+  },
+
+  // ==========================================
+  // WEB DEVELOPMENT (9 skills)
+  // ==========================================
+  {
+    name: 'JavaScript (ES6+)',
+    category: 'Web Development',
+    level: 'Intermediate',
+    featured: false,
+    description: 'Writing modern asynchronous code, DOM security manipulation, event handling, promise chains, async/await, and RESTful data consumption.',
+    tags: ['ES6+', 'Async/Await', 'DOM Security', 'Event Handlers'],
+  },
+  {
+    name: 'Tailwind CSS & Responsive Layouts',
+    category: 'Web Development',
+    level: 'Good Understanding',
+    featured: false,
+    description: 'Crafting responsive, utility-first user interfaces, dark mode color palettes, custom design systems, and mobile-friendly layouts.',
+    tags: ['Tailwind CSS', 'Utility Classes', 'Mobile-First', 'Dark Theme'],
+  },
+  {
+    name: 'HTML5 Semantic Markup',
+    category: 'Web Development',
+    level: 'Good Understanding',
+    featured: false,
+    description: 'Constructing accessible, SEO-optimized, and semantic web page architectures adhering to modern W3C accessibility and security standards.',
+    tags: ['Semantic HTML5', 'Accessibility (a11y)', 'SEO Tags', 'W3C Standards'],
+  },
+  {
+    name: 'PHP Server-Side Scripting',
+    category: 'Web Development',
+    level: 'Intermediate',
+    featured: false,
+    description: 'Processing server-side requests, input sanitization, CSRF token validation, session management, and relational database CRUD operations.',
+    tags: ['PHP', 'Server Logic', 'Session Security', 'CRUD Operations'],
+  },
+  {
+    name: 'MySQL Relational Databases',
+    category: 'Web Development',
+    level: 'Intermediate',
+    featured: false,
+    description: 'Designing normalized relational schemas, writing parameterized SQL queries, establishing foreign key constraints, and indexing key tables.',
+    tags: ['MySQL', 'Schema Normalization', 'Foreign Keys', 'Prepared Queries'],
+  },
+  {
+    name: 'Git & GitHub Collaboration',
+    category: 'Web Development',
+    level: 'Good Understanding',
+    featured: false,
+    description: 'Managing 25+ open-source repositories, branch creation, commit messaging, pull requests, merge conflict resolution, and secret exclusion via .gitignore.',
+    tags: ['Git', 'GitHub', 'Branching', 'Version Control', 'Open Source'],
+  },
+  {
+    name: 'RESTful API Integration',
+    category: 'Web Development',
+    level: 'Intermediate',
+    featured: false,
+    description: 'Connecting frontend components to backend endpoints, handling HTTP status codes, structured JSON validation, and error states gracefully.',
+    tags: ['REST APIs', 'JSON Payloads', 'HTTP Methods', 'Error Handling'],
+  },
+  {
+    name: 'Firebase & Firestore',
+    category: 'Web Development',
+    level: 'Intermediate',
+    featured: false,
+    description: 'Integrating Firestore NoSQL collections, Firebase Authentication, and client-side database rules for rapid web applications.',
+    tags: ['Firebase', 'Firestore NoSQL', 'Authentication', 'Security Rules'],
+  },
+
+  // ==========================================
+  // PROGRAMMING & SCRIPTING (5 skills)
+  // ==========================================
+  {
+    name: 'PowerShell System Scripting',
+    category: 'Programming',
+    level: 'Intermediate',
+    featured: false,
+    description: 'Writing reusable cmdlets and administrative scripts for Windows task management, file system cleanup, and gathering hardware telemetry.',
+    tags: ['PowerShell', 'Cmdlets', 'Task Scripts', 'Telemetry Scripts'],
+  },
+  {
+    name: 'Windows Batch Scripting',
+    category: 'Programming',
+    level: 'Good Understanding',
+    featured: false,
+    description: 'Authoring robust `.bat` maintenance utilities for temp cleanups, system registry exports, and rapid network resets.',
+    tags: ['Batch Scripting', 'CLI Utilities', 'System Cleanup', 'CMD Routines'],
+  },
+  {
+    name: 'Bash Shell Scripting',
+    category: 'Programming',
+    level: 'Intermediate',
+    featured: false,
+    description: 'Writing Linux shell scripts for log monitoring, repetitive maintenance tasks, grep/awk text filtering, and system backups.',
+    tags: ['Bash Scripts', 'Cron Jobs', 'Grep / Awk', 'Linux CLI'],
+  },
+  {
+    name: 'C & C++ Programming Fundamentals',
+    category: 'Programming',
+    level: 'Good Understanding',
+    featured: false,
+    description: 'Understanding low-level memory concepts, pointers, data structures, and compiled execution pipelines developed during BCA coursework.',
+    tags: ['C / C++', 'Pointers', 'Data Structures', 'Memory Concepts'],
+  },
+
+  // ==========================================
+  // HARDWARE & NETWORKING (6 skills)
+  // ==========================================
+  {
+    name: 'Custom PC Architecture & Assembly',
+    category: 'Hardware & Networking',
+    level: 'Good Understanding',
+    featured: false,
+    description: 'Selecting compatible components (CPU, motherboard socket, RAM timings, PSU wattage), precision hardware assembly, and airflow management.',
+    tags: ['PC Assembly', 'Component Matching', 'Airflow & Cooling', 'Cable Routing'],
+  },
+  {
+    name: 'Hardware Diagnostics & Stress Testing',
+    category: 'Hardware & Networking',
+    level: 'Good Understanding',
+    featured: false,
+    description: 'Testing RAM modules with MemTest86, evaluating SSD SMART health, diagnosing motherboard POST codes, and troubleshooting thermal throttling.',
+    tags: ['MemTest86', 'SMART SSD Health', 'POST Codes', 'Thermal Diagnostics'],
+  },
+  {
+    name: 'TCP/IP & Network Troubleshooting',
+    category: 'Hardware & Networking',
+    level: 'Intermediate',
+    featured: false,
+    description: 'Diagnosing connectivity issues using ping, traceroute, netstat, arp, identifying default gateway faults, and inspecting DNS resolution.',
+    tags: ['TCP/IP', 'Ping & Traceroute', 'Netstat', 'DNS Diagnosis'],
+  },
+  {
+    name: 'Network Security & Firewall Basics',
+    category: 'Hardware & Networking',
+    level: 'Intermediate',
+    featured: false,
+    description: 'Configuring Windows Defender Firewall with Advanced Security, stateful port filtering, NAT rules, and network perimeter protection.',
+    tags: ['Firewalls', 'Port Filtering', 'NAT Rules', 'Perimeter Defense'],
+  },
+  {
+    name: 'Component Upgrades & Storage Installation',
+    category: 'Hardware & Networking',
+    level: 'Good Understanding',
+    featured: false,
+    description: 'Installing and formatting M.2 NVMe and SATA SSDs, dual-boot partition schemes, graphics cards, and high-efficiency power supplies safely.',
+    tags: ['NVMe/SATA SSDs', 'RAM Upgrades', 'Partitioning', 'Dual-Boot'],
+  },
 ]
-
-export const TECHNICAL_SKILLS = [
-  { label: 'HTML & CSS', value: 90 },
-  { label: 'React', value: 80 },
-  { label: 'Vite', value: 75 },
-  { label: 'Firebase', value: 70 },
-  { label: 'JavaScript', value: 65 },
-  { label: 'MySQL', value: 60 },
-  { label: 'Python', value: 55 },
-  { label: 'PHP', value: 45 },
-]
-
-export const CYBERSECURITY_SKILLS = [
-  { label: 'Ethical Hacking', value: 10, description: 'Learning fundamentals, capture-the-flag practice, and safety-first approach.' },
-  { label: 'Web Vulnerabilities', value: 20, description: 'Understanding XSS, SQLi basics and how to test safely.' },
-  { label: 'Burp Suite', value: 15, description: 'Proxying, intercepting requests, and basic scanning workflows.' },
-  { label: 'Nmap', value: 10, description: 'Basic scanning and service discovery for lab exercises.' },
-  { label: 'Security testing mindset', value: 15, description: 'Risk-aware testing and documenting findings responsibly.' },
-]
-
-export const STRUCTURED = `Core Profile Skills
-- Fast learner
-- Curious explorer mindset
-- Problem-solving ability
-- Adaptability in new environments
-- Reliable team member
-- Open to learning new technologies
-
-Microsoft Server & Hardware Administration
-- Microsoft Windows Server Administration (Server 2022 / 2025)
-- Computer Hardware Assembly & Component Selection
-- Hardware Diagnostics, Troubleshooting & System Repair
-- Active Directory Domain Services (AD DS) & GPO Policies
-- Network Services (DNS, DHCP, Router & Switch Configuration)
-- Virtualization & VM Environments (Isolated Lab Setup)
-- IIS Web Server Setup & Administration
-- System Backup, Data Protection & Disaster Recovery
-- PowerShell & Batch Scripting for Automation
-
-Technical Skills (Programming & Web Development)
-- HTML & CSS (Responsive Layouts, Modern UI)
-- React & Vite (Component Architecture, Hooks, State)
-- JavaScript (ES6+, DOM Manipulation, Async Logic)
-- Python (Scripting, Automation)
-- Firebase (Auth, Firestore, Hosting)
-- MySQL & Database Management
-- PHP Server-Side Scripting
-- Git & GitHub Version Control
-
-Systems & Infrastructure Tools
-- Windows Server Management Console
-- Virtual Machine (VM) Workspaces
-- Hardware Diagnostic & Stress-Testing Utilities
-- Linux Basics (Ubuntu Command Line)
-- VS Code Workflow
-
-Cybersecurity (Learning & Testing)
-- Ethical Hacking Fundamentals
-- Web Vulnerability Analysis (XSS, SQLi)
-- Burp Suite Interception & Scanning
-- Nmap Network Port Scanning & Service Discovery
-- Security Audit Mindset & Responsible Disclosure
-
-Mindset & Soft Skills
-- Diagnostic & Troubleshooting Mindset
-- Logical & Analytical Thinking
-- Team Communication & Collaboration
-- Responsibility & Reliability
-- Passion for IT Systems, Hardware & Cybersecurity
-
-Interests
-- IT Infrastructure & Systems Administration
-- PC Building, Tuning & Hardware Optimization
-- Cybersecurity & Vulnerability Research
-- Full-Stack Web Development
-- Automation & Scripting
-`
-
