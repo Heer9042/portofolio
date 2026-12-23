@@ -1,6 +1,7 @@
 import blueTeamFundamentals from '../assets/Certificate/Blue-Team-Fundamentals-certified.jpg'
 import cloudSecurityFundamentals from '../assets/Certificate/Certified-Cloud-Security-Fundamentals-certified.jpg'
 import chatgptBootcamp from '../assets/Certificate/ChatGPT Bootcamp.jpg'
+import ciscoPacketTracer from '../assets/Certificate/Cisco-Packet-Tracer.jpg'
 import cybersecurityFundamentals from '../assets/Certificate/Cybersecurity Fundamentals from IBM.jpg'
 import introductionToCybersecurity from '../assets/Certificate/Introduction To Cybersecurity.jpg'
 import networkSecurity from '../assets/Certificate/Network-Security.jpg'
@@ -48,6 +49,20 @@ export const CERTIFICATES = [
     link: 'https://labs.cyberwarfare.live/credential/certificate/6ac8f02ba8a9c04f32ce97e0',
     category: 'Cybersecurity',
     featured: true,
+  },
+  {
+    id: 'c-cpt',
+    title: 'Getting Started with Cisco Packet Tracer',
+    issuer: 'Cisco Networking Academy',
+    type: 'Course Completion',
+    date: 'Dec 2026',
+    desc: 'Hands-on introductory course covering Cisco Packet Tracer simulation, network topology building, device configuration, and packet-flow troubleshooting.',
+    image: ciscoPacketTracer,
+    verified: true,
+    credentialId: '08d5cf00-fa6b-409a-9770-5baebb5da8cd',
+    link: '',
+    category: 'Networking',
+    featured: false,
   },
   {
     id: 'c2',
