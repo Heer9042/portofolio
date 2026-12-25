@@ -87,14 +87,6 @@ export default function Hero() {
               </a>
 
               <a
-                href={import.meta.env.BASE_URL + 'Resume-Designed.pdf'}
-                download="Heer_Patel_Resume_Designed.pdf"
-                className="btn-secondary"
-              >
-                <span>Designed Resume</span>
-                <Download size={15} />
-              </a>
-              <a
                 href="#contact"
                 className="btn-secondary text-[#A1AAB5]"
               >
