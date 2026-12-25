@@ -1,384 +1,104 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en-IN">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Heer Patel - Resume</title>
+  <meta name="description" content="Resume of Heer Patel, an MCA student focused on cybersecurity and IT infrastructure.">
   <style>
-    @page {
-      size: A4;
-      margin: 8mm 11mm 8mm 11mm;
-    }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    @page { size: A4; margin: 13mm 16mm; }
+    * { box-sizing: border-box; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      color: #111827;
-      background: #FFFFFF;
-      font-size: 8.2pt;
-      line-height: 1.28;
-      -webkit-font-smoothing: antialiased;
+      max-width: 210mm;
+      margin: 0 auto;
+      padding: 13mm 16mm;
+      background: #fff;
+      color: #151515;
+      font: 10.5pt/1.31 Arial, Helvetica, sans-serif;
     }
-    a {
-      color: #0369a1;
-      text-decoration: none;
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: 24pt; line-height: 1.12; }
+    h2 {
+      margin: 10pt 0 4pt;
+      padding-bottom: 2pt;
+      border-bottom: 0.7pt solid #555;
+      font-size: 11.5pt;
+      line-height: 1.17;
+      break-after: avoid;
     }
-    a:hover {
-      text-decoration: underline;
-    }
-    .header {
-      text-align: center;
-      margin-bottom: 6px;
-    }
-    .name {
-      font-size: 18pt;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #0b1320;
-      line-height: 1.1;
-      margin-bottom: 2px;
-    }
-    .title {
-      font-size: 9.4pt;
-      font-weight: 600;
-      color: #15803d;
-      margin-bottom: 3px;
-    }
-    .contact-line {
-      font-size: 8pt;
-      color: #374151;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 5px;
-    }
-    .divider-dot {
-      color: #9ca3af;
-    }
-    .section-title {
-      font-size: 9.2pt;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #0b1320;
-      border-bottom: 1.2px solid #111827;
-      padding-bottom: 1px;
-      margin-top: 5.5px;
-      margin-bottom: 3px;
-    }
-    .summary-text {
-      font-size: 8.1pt;
-      text-align: justify;
-      color: #1f2937;
-      line-height: 1.3;
-      margin-bottom: 2px;
-    }
-    .skills-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 1.5px;
-    }
-    .skill-row {
-      font-size: 8pt;
-      line-height: 1.25;
-    }
-    .skill-label {
-      font-weight: 700;
-      color: #0b1320;
-    }
-    .skill-desc {
-      color: #374151;
-    }
-    .cert-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      font-size: 8pt;
-      margin-bottom: 1.5px;
-      line-height: 1.24;
-    }
-    .cert-title {
-      font-weight: 700;
-      color: #0b1320;
-    }
-    .cert-issuer {
-      color: #374151;
-    }
-    .cert-id {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 7.4pt;
-      color: #4b5563;
-    }
-    .cert-date {
-      font-size: 7.8pt;
-      color: #4b5563;
-      text-align: right;
-      white-space: nowrap;
-    }
-    .item-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-top: 2.5px;
-      margin-bottom: 0.5px;
-    }
-    .item-title {
-      font-size: 8.4pt;
-      font-weight: 700;
-      color: #0b1320;
-    }
-    .item-org {
-      font-size: 8pt;
-      font-weight: 500;
-      color: #374151;
-    }
-    .item-date {
-      font-size: 7.8pt;
-      font-weight: 600;
-      color: #4b5563;
-      text-align: right;
-      white-space: nowrap;
-    }
-    .item-sub {
-      font-size: 7.8pt;
-      color: #4b5563;
-      margin-bottom: 1px;
-    }
-    ul.item-bullets {
-      margin-left: 12px;
-      margin-bottom: 2px;
-    }
-    ul.item-bullets li {
-      font-size: 7.9pt;
-      color: #1f2937;
-      line-height: 1.24;
-      margin-bottom: 0.8px;
-    }
-    .edu-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 1px;
-      font-size: 8pt;
-    }
-    .edu-degree {
-      font-weight: 700;
-      color: #0b1320;
-    }
-    .edu-school {
-      color: #374151;
-    }
-    .edu-date {
-      font-size: 7.8pt;
-      color: #4b5563;
-      text-align: right;
-      white-space: nowrap;
-    }
+    h3 { font-size: 10.5pt; }
+    header p { margin-top: 3pt; }
+    .headline { font-size: 11.5pt; font-weight: bold; }
+    a { color: #151515; text-decoration-thickness: 0.5pt; text-underline-offset: 1.5pt; }
+    .entry { margin-bottom: 4pt; break-inside: avoid; }
+    .entry:last-child { margin-bottom: 0; }
+    ul { margin: 2pt 0 0; padding-left: 14pt; }
+    li { margin-bottom: 1pt; }
+    @media print { body { max-width: none; padding: 0; } }
   </style>
 </head>
 <body>
+  <header>
+    <h1>Heer Patel</h1>
+    <p class="headline">Cybersecurity and IT Infrastructure</p>
+    <p>Surat, Gujarat, India | <a href="tel:+919662169042">+91 96621 69042</a> | <a href="mailto:heerpatel904242@gmail.com">heerpatel904242@gmail.com</a></p>
+    <p><a href="https://heerportfolio.github.io/">heerportfolio.github.io</a> | <a href="https://github.com/Heer9042">github.com/Heer9042</a> | <a href="https://www.linkedin.com/in/heerpatel9042">linkedin.com/in/heerpatel9042</a></p>
+  </header>
 
-  <!-- Header -->
-  <div class="header">
-    <div class="name">HEER PATEL</div>
-    <div class="title">Aspiring Cybersecurity Professional &amp; Ethical Hacking Enthusiast</div>
-    <div class="contact-line">
-      <span>Surat, Gujarat, India</span>
-      <span class="divider-dot">•</span>
-      <span>+91 96621 69042</span>
-      <span class="divider-dot">•</span>
-      <span><a href="mailto:heerpatel904242@gmail.com">heerpatel904242@gmail.com</a></span>
-      <span class="divider-dot">•</span>
-      <span><a href="https://www.linkedin.com/in/heerpatel9042" target="_blank" rel="noopener">linkedin.com/in/heerpatel9042</a></span>
-      <span class="divider-dot">•</span>
-      <span><a href="https://github.com/Heer9042" target="_blank">github.com/Heer9042</a></span>
-      <span class="divider-dot">•</span>
-      <span><a href="https://heerportfolio.github.io/" target="_blank">heerportfolio.github.io</a></span>
-    </div>
-  </div>
+  <main>
+    <section>
+      <h2>Summary</h2>
+      <p>MCA student with hands-on lab experience in Windows Server administration, network traffic analysis, and defensive web security. Certified in Cloud Security Fundamentals and Blue Team Fundamentals. Builds Windows diagnostics tools and full-stack web applications.</p>
+    </section>
 
-  <!-- Professional Summary -->
-  <div class="section-title">Professional Summary</div>
-  <p class="summary-text">
-    Results-driven Cybersecurity and Systems Specialist certified in Cloud Security Fundamentals (CSF) and Blue Team Fundamentals (BTF) by CyberWarFare Labs. Demonstrates practical expertise in Microsoft Windows Server infrastructure (Active Directory Domain Services, Group Policy Objects, DNS, DHCP), defensive security operations, network packet analysis (Wireshark), and vulnerability assessments against OWASP Top 10 web risks. Proactive developer and security researcher with 25+ open-source repositories on GitHub, engineering system diagnostics utilities, Python socket tools, and robust full-stack web applications with strong input sanitization and defensive architecture.
-  </p>
+    <section>
+      <h2>Technical Skills</h2>
+      <p><strong>Systems and networking:</strong> Windows Server 2022/2025, Active Directory Domain Services, Group Policy, DNS, DHCP, IPv4 subnetting, VMware Workstation</p>
+      <p><strong>Cybersecurity:</strong> Wireshark, Nmap, Burp Suite, OWASP Top 10, network traffic analysis, system hardening</p>
+      <p><strong>Development:</strong> Python, PowerShell, JavaScript, React, Node.js, Express, PHP, MySQL, Git</p>
+    </section>
 
-  <!-- Technical Skills & Competencies -->
-  <div class="section-title">Technical Skills &amp; Competencies</div>
-  <div class="skills-grid">
-    <div class="skill-row">
-      <span class="skill-label">Cybersecurity &amp; Defensive Ops:</span>
-      <span class="skill-desc">Vulnerability Assessment, OWASP Top 10 Web Security (XSS, SQLi), Network Traffic Analysis (Wireshark), Port Scanning (Nmap), Burp Suite Proxy, Threat Identification, Defensive Hardening.</span>
-    </div>
-    <div class="skill-row">
-      <span class="skill-label">Systems &amp; Server Administration:</span>
-      <span class="skill-desc">Microsoft Windows Server (2022/2025), Active Directory Domain Services (AD DS), Group Policy Objects (GPO), DNS &amp; DHCP, IIS Web Server, Virtualization (VMware Workstation, VirtualBox).</span>
-    </div>
-    <div class="skill-row">
-      <span class="skill-label">Programming &amp; Scripting:</span>
-      <span class="skill-desc">Python (Sockets, Scripting, Tooling), PowerShell Scripting, Windows Batch, JavaScript (ES6+), PHP Server-Side, C, C++, Java.</span>
-    </div>
-    <div class="skill-row">
-      <span class="skill-label">Web Technologies &amp; Databases:</span>
-      <span class="skill-desc">React.js, Vite, Tailwind CSS, HTML5, CSS3, REST APIs, MySQL Relational Database Design, SQLite, Firebase Firestore.</span>
-    </div>
-    <div class="skill-row">
-      <span class="skill-label">Hardware &amp; IT Operations:</span>
-      <span class="skill-desc">Custom PC Architecture &amp; Assembly, Hardware Diagnostics &amp; Stress Testing, OS Deployment (WinPE, Dual-Boot), IPv4 Subnetting, Network Troubleshooting.</span>
-    </div>
-  </div>
+    <section>
+      <h2>Practical Experience</h2>
+      <h3>Cybersecurity and Windows Server Labs | Independent Practice</h3>
+      <ul>
+        <li>Configured Active Directory domain controllers, users, organizational units, Group Policy, DNS, and DHCP in isolated virtual networks.</li>
+        <li>Analyzed DNS and TCP traffic in Wireshark to troubleshoot connectivity and completed hands-on defensive labs on TryHackMe.</li>
+        <li>Practiced identifying OWASP Top 10 risks in a controlled web application lab and reviewed defensive mitigations.</li>
+      </ul>
+    </section>
 
-  <!-- Professional Certifications -->
-  <div class="section-title">Professional Certifications &amp; Credentials</div>
-  <div class="cert-item">
-    <div>
-      <span class="cert-title">Certified Cloud Security Fundamentals (CSF)</span>
-      <span class="cert-issuer"> — CyberWarFare Labs (CWL)</span>
-      <span class="cert-id">[ID: CSF-6b05a6a51b3a595f2a529166]</span>
-    </div>
-    <div class="cert-date">Nov 2026</div>
-  </div>
-  <div class="cert-item">
-    <div>
-      <span class="cert-title">Certified Blue Team Fundamentals (BTF)</span>
-      <span class="cert-issuer"> — CyberWarFare Labs (CWL)</span>
-      <span class="cert-id">[ID: BTF-6ac8f02ba8a9c04f32ce97e0]</span>
-    </div>
-    <div class="cert-date">Sep 2026</div>
-  </div>
-  <div class="cert-item">
-    <div>
-      <span class="cert-title">Cybersecurity Fundamentals</span>
-      <span class="cert-issuer"> — IBM SkillsBuild / Credly</span>
-      <span class="cert-id">[ID: d34d392d-1f9c-4c4b-8b3a-9b42fd0e119e]</span>
-    </div>
-    <div class="cert-date">Jun 2025</div>
-  </div>
-  <div class="cert-item">
-    <div>
-      <span class="cert-title">Introduction to Cybersecurity &amp; Networking Basics</span>
-      <span class="cert-issuer"> — Cisco Networking Academy</span>
-    </div>
-    <div class="cert-date">2025</div>
-  </div>
-  <div class="cert-item">
-    <div>
-      <span class="cert-title">Network Security &amp; Types of Cyber Security</span>
-      <span class="cert-issuer"> — Great Learning Academy</span>
-    </div>
-    <div class="cert-date">Jun 2024</div>
-  </div>
-  <div class="cert-item">
-    <div>
-      <span class="cert-title">React &amp; Python Programming Bootcamps</span>
-      <span class="cert-issuer"> — LetsUpgrade / NSDC &amp; GDG MAD</span>
-    </div>
-    <div class="cert-date">2025</div>
-  </div>
+    <section>
+      <h2>Projects</h2>
+      <div class="entry">
+        <h3><a href="https://github.com/Heer9042/SystemPilot">SystemPilot</a> | Tauri 2, Rust, React</h3>
+        <p>Built a Windows desktop application with live CPU, RAM, and disk monitoring, hardware diagnostics, and temporary-file cleanup.</p>
+      </div>
+      <div class="entry">
+        <h3><a href="https://github.com/Heer9042/cyberedu-protal">CyberEdu Management Portal</a> | React, Node.js, Express</h3>
+        <p>Built an institutional portal with role-based access for students, faculty, and administrators, plus attendance and student records management.</p>
+      </div>
+      <div class="entry">
+        <h3><a href="https://github.com/Heer9042/ReTexValue">ReTexValue</a> | React, Vite, Supabase</h3>
+        <p>Developed a textile-waste marketplace with factory listings, buyer discovery, and administrative review.</p>
+      </div>
+    </section>
 
-  <!-- Education -->
-  <div class="section-title">Education</div>
-  <div class="edu-row">
-    <div>
-      <span class="edu-degree">Master of Computer Applications (MCA)</span>
-      <span class="edu-school"> — Currently Pursuing</span>
-    </div>
-    <div class="edu-date">2024 — Present</div>
-  </div>
-  <div class="skill-row" style="margin-bottom: 2px;">
-    <span class="skill-desc">Surat, Gujarat, India • Focus: Advanced Computing, Enterprise Server Infrastructure &amp; Information Security.</span>
-  </div>
+    <section>
+      <h2>Education</h2>
+      <p><strong>Master of Computer Applications (MCA)</strong> | In progress, Surat</p>
+      <p><strong>Bachelor of Computer Applications (BCA)</strong> | 2024 | CGPA 7.09/10</p>
+      <p>Veer Narmad South Gujarat University, Surat</p>
+    </section>
 
-  <div class="edu-row">
-    <div>
-      <span class="edu-degree">Bachelor of Computer Applications (BCA)</span>
-      <span class="edu-school"> — Graduated | <strong>CGPA: 7.09 / 10.00</strong></span>
-    </div>
-    <div class="edu-date">2021 — 2024</div>
-  </div>
-  <div class="skill-row" style="margin-bottom: 2px;">
-    <span class="skill-desc">Veer Narmad South Gujarat University (VNSGU), Surat • Core Computing, Data Structures, DBMS &amp; Networking.</span>
-  </div>
-
-  <div class="edu-row">
-    <div>
-      <span class="edu-degree">Higher Secondary Certificate (HSC - 12th) &amp; SSC (10th)</span>
-      <span class="edu-school"> — 12th: <strong>56%</strong> (Commerce) | 10th: <strong>65%</strong></span>
-    </div>
-    <div class="edu-date">Completed (2021, 2023)</div>
-  </div>
-  <div class="skill-row" style="margin-bottom: 2px;">
-    <span class="skill-desc">Shree Vasishtha Vidhyalaya, Surat, Gujarat • Foundation in mathematics, analytics, and business computing.</span>
-  </div>
-
-  <!-- Practical Experience & Lab Operations -->
-  <div class="section-title">Practical Experience &amp; Lab Practice</div>
-  
-  <div class="item-header">
-    <div>
-      <span class="item-title">Defensive Cybersecurity &amp; Systems Lab Operations</span>
-      <span class="item-org"> | Virtual Lab Infrastructure &amp; TryHackMe</span>
-    </div>
-    <div class="item-date">2024 — Present</div>
-  </div>
-  <ul class="item-bullets">
-    <li>Deployed and hardened Windows Server Active Directory domain environments with domain controllers, GPO policies, and isolated testing virtual subnets.</li>
-    <li>Monitored network packet captures using Wireshark to diagnose protocol anomalies, inspect DNS queries, and detect unauthorized connection attempts.</li>
-    <li>Executed controlled vulnerability assessments on test environments (DVWA) to validate defenses against OWASP Top 10 risks including XSS and SQL Injection.</li>
-  </ul>
-
-  <div class="item-header">
-    <div>
-      <span class="item-title">Open-Source Developer &amp; Security Tools Builder</span>
-      <span class="item-org"> | GitHub (@Heer9042)</span>
-    </div>
-    <div class="item-date">2023 — Present</div>
-  </div>
-  <ul class="item-bullets">
-    <li>Published and maintained 25+ public repositories containing automated desktop utilities, systems management tools, and web applications.</li>
-    <li>Applied secure software engineering principles: input sanitization routines, environment secret isolation, and defensive error handling.</li>
-  </ul>
-
-  <!-- Technical Projects -->
-  <div class="section-title">Technical Projects</div>
-
-  <div class="item-header">
-    <div>
-      <span class="item-title">SystemPilot — System Diagnostics &amp; Maintenance Tool</span>
-      <span class="item-org"> | <a href="https://github.com/Heer9042/SystemPilot" target="_blank">github.com/Heer9042/SystemPilot</a></span>
-    </div>
-    <div class="item-date">Python, PowerShell, Batch</div>
-  </div>
-  <ul class="item-bullets">
-    <li>Engineered a modular desktop utility performing Windows maintenance, system file health verification (SFC/DISM), cache purging, and hardware monitoring.</li>
-    <li>Implemented multi-threaded subprocess execution in Python to run PowerShell diagnostic scripts without freezing user interface threads.</li>
-  </ul>
-
-  <div class="item-header">
-    <div>
-      <span class="item-title">CyberEdu Portal — Interactive Security Learning Platform</span>
-      <span class="item-org"> | <a href="https://github.com/Heer9042/cyberedu-protal" target="_blank">github.com/Heer9042/cyberedu-protal</a></span>
-    </div>
-    <div class="item-date">React.js, Tailwind CSS, Vite</div>
-  </div>
-  <ul class="item-bullets">
-    <li>Built a modern, responsive web application delivering structured cybersecurity roadmaps, lab notes, and interactive knowledge checks.</li>
-    <li>Designed with mobile-first CSS architecture, responsive UI components, and accessible navigation patterns.</li>
-  </ul>
-
-  <div class="item-header">
-    <div>
-      <span class="item-title">ReTexValue — Secure Text &amp; String Transformation Utility</span>
-      <span class="item-org"> | <a href="https://github.com/Heer9042/ReTexValue" target="_blank">github.com/Heer9042/ReTexValue</a></span>
-    </div>
-    <div class="item-date">Python, Desktop GUI</div>
-  </div>
-  <ul class="item-bullets">
-    <li>Constructed a string processing engine performing regex extraction, hashing calculations, encoding conversions (Base64/Hex), and text cleanups.</li>
-  </ul>
-
+    <section>
+      <h2>Certifications</h2>
+      <ul>
+        <li><a href="https://labs.cyberwarfare.live/credential/certificate/6b05a6a51b3a595f2a529166">Certified Cloud Security Fundamentals</a> | CyberWarFare Labs | Nov 2026</li>
+        <li><a href="https://labs.cyberwarfare.live/credential/certificate/6ac8f02ba8a9c04f32ce97e0">Certified Blue Team Fundamentals</a> | CyberWarFare Labs | Sep 2026</li>
+        <li><a href="https://www.credly.com/badges/d34d392d-1f9c-4c4b-8b3a-9b42fd0e119e">Cybersecurity Fundamentals</a> | IBM SkillsBuild | Jun 2025</li>
+      </ul>
+    </section>
+  </main>
 </body>
 </html>

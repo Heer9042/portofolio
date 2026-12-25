@@ -54,11 +54,11 @@ export const GITHUB_FALLBACK_DATA = {
     {
       name: 'ReTexValue',
       description: 'Regular expression token extractor and structured text transformation utility for security logs.',
-      language: 'JavaScript',
+      language: 'React / Supabase',
       stars: 0,
       forks: 0,
       url: 'https://github.com/Heer9042/ReTexValue',
-      topics: ['javascript', 'regex', 'parser', 'automation'],
+      topics: ['react', 'supabase', 'marketplace', 'textiles'],
     },
   ],
 }
