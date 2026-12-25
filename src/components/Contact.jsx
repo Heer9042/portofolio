@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import PropTypes from 'prop-types'
 import { Mail, Github, Linkedin, Send, CheckCircle2, AlertCircle, Clock, ShieldCheck } from 'lucide-react'
 import emailjs from '@emailjs/browser'
 import ScrollReveal from './ScrollReveal'
@@ -40,6 +41,199 @@ function recordSubmission() {
   }
 }
 
+function validateContact(form) {
+  const newErrors = {}
+  const cleanName = sanitizeInput(form.name)
+  const cleanEmail = form.email.trim()
+  const cleanSubject = sanitizeInput(form.subject)
+  const cleanMsg = sanitizeInput(form.message)
+
+  if (!cleanName) {
+    newErrors.name = 'Please enter your name.'
+  } else if (cleanName.length < 2) {
+    newErrors.name = 'Name must be at least 2 characters.'
+  } else if (cleanName.length > 60) {
+    newErrors.name = 'Name cannot exceed 60 characters.'
+  }
+
+  if (!cleanEmail) {
+    newErrors.email = 'Please enter your email.'
+  } else if (!EMAIL_REGEX.test(cleanEmail) || cleanEmail.length > 100) {
+    newErrors.email = 'Please enter a valid email address.'
+  }
+
+  if (!cleanSubject) {
+    newErrors.subject = 'Please enter a subject.'
+  } else if (cleanSubject.length < 3) {
+    newErrors.subject = 'Subject must be at least 3 characters.'
+  } else if (cleanSubject.length > 120) {
+    newErrors.subject = 'Subject cannot exceed 120 characters.'
+  }
+
+  if (!cleanMsg) {
+    newErrors.message = 'Please enter your message.'
+  } else if (cleanMsg.length < 15) {
+    newErrors.message = 'Please write at least 15 characters.'
+  } else if (cleanMsg.length > 1500) {
+    newErrors.message = 'Message cannot exceed 1500 characters.'
+  }
+
+  return newErrors
+}
+
+function ContactStatus({ status }) {
+  switch (status) {
+    case 'draft':
+      return (
+        <p role="status" className="text-sm text-[#A1AAB5]">
+          Send the draft in your email app. If it did not open, email heerpatel904242@gmail.com directly.
+        </p>
+      )
+    case 'success':
+      return (
+        <div role="status" className="p-3.5 rounded-lg bg-[#39D98A]/10 border border-[#39D98A]/30 text-[#39D98A] text-xs sm:text-sm flex items-center gap-2">
+          <CheckCircle2 size={16} className="shrink-0" />
+          <span>Thanks for your message! I will get back to you soon.</span>
+        </div>
+      )
+    case 'rate_limited':
+      return (
+        <div className="p-3.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs sm:text-sm flex items-center gap-2">
+          <Clock size={16} className="shrink-0" />
+          <span>Rate limit active: Please wait 60 seconds before sending another message.</span>
+        </div>
+      )
+    case 'error':
+      return (
+        <div role="alert" className="p-3.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs sm:text-sm flex items-start gap-2">
+          <AlertCircle size={16} className="shrink-0 mt-0.5" />
+          <div>
+            <span>Could not send automatically. Please email me directly at: </span>
+            <a href="mailto:heerpatel904242@gmail.com" className="underline text-white font-medium">
+              heerpatel904242@gmail.com
+            </a>
+          </div>
+        </div>
+      )
+    default:
+      return null
+  }
+}
+
+ContactStatus.propTypes = { status: PropTypes.string }
+
+function ContactFields({ form, errors, loading, onChange }) {
+  return (
+    <>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label htmlFor="name" className="block text-xs text-[#A1AAB5] mb-1 font-medium">
+            Your Name <span className="text-[#39D98A]">*</span>
+          </label>
+          <input
+            id="name"
+            name="name"
+            type="text"
+            maxLength={60}
+            value={form.name}
+            required
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? 'name-error' : undefined}
+            disabled={loading}
+            onChange={onChange}
+            placeholder="Enter your name"
+            className={`w-full px-3.5 py-2 rounded-md bg-[#10151C] border text-xs sm:text-sm text-[#F1F5F9] placeholder-[#6B7785] focus:outline-none transition ${
+              errors.name ? 'border-rose-500' : 'border-[#26313D] focus:border-[#39D98A]'
+            }`}
+          />
+          {errors.name && <p id="name-error" className="text-rose-400 text-xs mt-1">{errors.name}</p>}
+        </div>
+
+        <div>
+          <label htmlFor="email" className="block text-xs text-[#A1AAB5] mb-1 font-medium">
+            Your Email <span className="text-[#39D98A]">*</span>
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            maxLength={100}
+            value={form.email}
+            required
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? 'email-error' : undefined}
+            disabled={loading}
+            onChange={onChange}
+            placeholder="name@example.com"
+            className={`w-full px-3.5 py-2 rounded-md bg-[#10151C] border text-xs sm:text-sm text-[#F1F5F9] placeholder-[#6B7785] focus:outline-none transition ${
+              errors.email ? 'border-rose-500' : 'border-[#26313D] focus:border-[#39D98A]'
+            }`}
+          />
+          {errors.email && <p id="email-error" className="text-rose-400 text-xs mt-1">{errors.email}</p>}
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="subject" className="block text-xs text-[#A1AAB5] mb-1 font-medium">
+          Subject <span className="text-[#39D98A]">*</span>
+        </label>
+        <input
+          id="subject"
+          name="subject"
+          type="text"
+          maxLength={120}
+          value={form.subject}
+          required
+          aria-invalid={Boolean(errors.subject)}
+          aria-describedby={errors.subject ? 'subject-error' : undefined}
+          disabled={loading}
+          onChange={onChange}
+          placeholder="e.g. Project inquiry or cybersecurity opportunity"
+          className={`w-full px-3.5 py-2 rounded-md bg-[#10151C] border text-xs sm:text-sm text-[#F1F5F9] placeholder-[#6B7785] focus:outline-none transition ${
+            errors.subject ? 'border-rose-500' : 'border-[#26313D] focus:border-[#39D98A]'
+          }`}
+        />
+        {errors.subject && <p id="subject-error" className="text-rose-400 text-xs mt-1">{errors.subject}</p>}
+      </div>
+
+      <div>
+        <div className="flex items-center justify-between mb-1">
+          <label htmlFor="message" className="block text-xs text-[#A1AAB5] font-medium">
+            Message <span className="text-[#39D98A]">*</span> (Min. 15 characters)
+          </label>
+          <span className="text-[11px] font-mono text-[#6B7785]">
+            {form.message.length}/1500
+          </span>
+        </div>
+        <textarea
+          id="message"
+          name="message"
+          rows={4}
+          maxLength={1500}
+          value={form.message}
+          required
+          aria-invalid={Boolean(errors.message)}
+          aria-describedby={errors.message ? 'message-error' : undefined}
+          disabled={loading}
+          onChange={onChange}
+          placeholder="Type your message here..."
+          className={`w-full px-3.5 py-2 rounded-md bg-[#10151C] border text-xs sm:text-sm text-[#F1F5F9] placeholder-[#6B7785] focus:outline-none transition resize-y ${
+            errors.message ? 'border-rose-500' : 'border-[#26313D] focus:border-[#39D98A]'
+          }`}
+        />
+        {errors.message && <p id="message-error" className="text-rose-400 text-xs mt-1">{errors.message}</p>}
+      </div>
+    </>
+  )
+}
+
+ContactFields.propTypes = {
+  form: PropTypes.objectOf(PropTypes.string).isRequired,
+  errors: PropTypes.objectOf(PropTypes.string).isRequired,
+  loading: PropTypes.bool.isRequired,
+  onChange: PropTypes.func.isRequired,
+}
+
 export default function Contact() {
   const [form, setForm] = useState({
     name: '',
@@ -54,47 +248,6 @@ export default function Contact() {
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(false)
   const [status, setStatus] = useState(null)
-
-  function validate() {
-    const newErrors = {}
-    const cleanName = sanitizeInput(form.name)
-    const cleanEmail = form.email.trim()
-    const cleanSubject = sanitizeInput(form.subject)
-    const cleanMsg = sanitizeInput(form.message)
-
-    if (!cleanName) {
-      newErrors.name = 'Please enter your name.'
-    } else if (cleanName.length < 2) {
-      newErrors.name = 'Name must be at least 2 characters.'
-    } else if (cleanName.length > 60) {
-      newErrors.name = 'Name cannot exceed 60 characters.'
-    }
-
-    if (!cleanEmail) {
-      newErrors.email = 'Please enter your email.'
-    } else if (!EMAIL_REGEX.test(cleanEmail) || cleanEmail.length > 100) {
-      newErrors.email = 'Please enter a valid email address.'
-    }
-
-    if (!cleanSubject) {
-      newErrors.subject = 'Please enter a subject.'
-    } else if (cleanSubject.length < 3) {
-      newErrors.subject = 'Subject must be at least 3 characters.'
-    } else if (cleanSubject.length > 120) {
-      newErrors.subject = 'Subject cannot exceed 120 characters.'
-    }
-
-    if (!cleanMsg) {
-      newErrors.message = 'Please enter your message.'
-    } else if (cleanMsg.length < 15) {
-      newErrors.message = 'Please write at least 15 characters.'
-    } else if (cleanMsg.length > 1500) {
-      newErrors.message = 'Message cannot exceed 1500 characters.'
-    }
-
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
 
   function handleChange(e) {
     setStatus(null)
@@ -118,7 +271,9 @@ export default function Contact() {
     }
 
     // 2. Validate sanitized inputs
-    if (!validate()) return
+    const validationErrors = validateContact(form)
+    setErrors(validationErrors)
+    if (Object.keys(validationErrors).length > 0) return
 
     // 3. Client-side Spam Rate Limiting (60s cooldown)
     if (isRateLimited()) {
@@ -258,136 +413,9 @@ export default function Contact() {
                 />
               </div>
 
-              {status === 'draft' && (
-                <p role="status" className="text-sm text-[#A1AAB5]">
-                  Send the draft in your email app. If it did not open, email heerpatel904242@gmail.com directly.
-                </p>
-              )}
+              <ContactStatus status={status} />
 
-              {status === 'success' && (
-                <div role="status" className="p-3.5 rounded-lg bg-[#39D98A]/10 border border-[#39D98A]/30 text-[#39D98A] text-xs sm:text-sm flex items-center gap-2">
-                  <CheckCircle2 size={16} className="shrink-0" />
-                  <span>Thanks for your message! I will get back to you soon.</span>
-                </div>
-              )}
-
-              {status === 'rate_limited' && (
-                <div className="p-3.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs sm:text-sm flex items-center gap-2">
-                  <Clock size={16} className="shrink-0" />
-                  <span>Rate limit active: Please wait 60 seconds before sending another message.</span>
-                </div>
-              )}
-
-              {status === 'error' && (
-                <div role="alert" className="p-3.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs sm:text-sm flex items-start gap-2">
-                  <AlertCircle size={16} className="shrink-0 mt-0.5" />
-                  <div>
-                    <span>Could not send automatically. Please email me directly at: </span>
-                    <a href="mailto:heerpatel904242@gmail.com" className="underline text-white font-medium">
-                      heerpatel904242@gmail.com
-                    </a>
-                  </div>
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="name" className="block text-xs text-[#A1AAB5] mb-1 font-medium">
-                    Your Name <span className="text-[#39D98A]">*</span>
-                  </label>
-                  <input
-                    id="name"
-                    name="name"
-                    type="text"
-                    maxLength={60}
-                    value={form.name}
-                    required
-                    aria-invalid={Boolean(errors.name)}
-                    aria-describedby={errors.name ? 'name-error' : undefined}
-                    disabled={loading}
-                    onChange={handleChange}
-                    placeholder="Enter your name"
-                    className={`w-full px-3.5 py-2 rounded-md bg-[#10151C] border text-xs sm:text-sm text-[#F1F5F9] placeholder-[#6B7785] focus:outline-none transition ${
-                      errors.name ? 'border-rose-500' : 'border-[#26313D] focus:border-[#39D98A]'
-                    }`}
-                  />
-                  {errors.name && <p id="name-error" className="text-rose-400 text-xs mt-1">{errors.name}</p>}
-                </div>
-
-                <div>
-                  <label htmlFor="email" className="block text-xs text-[#A1AAB5] mb-1 font-medium">
-                    Your Email <span className="text-[#39D98A]">*</span>
-                  </label>
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    maxLength={100}
-                    value={form.email}
-                    required
-                    aria-invalid={Boolean(errors.email)}
-                    aria-describedby={errors.email ? 'email-error' : undefined}
-                    disabled={loading}
-                    onChange={handleChange}
-                    placeholder="name@example.com"
-                    className={`w-full px-3.5 py-2 rounded-md bg-[#10151C] border text-xs sm:text-sm text-[#F1F5F9] placeholder-[#6B7785] focus:outline-none transition ${
-                      errors.email ? 'border-rose-500' : 'border-[#26313D] focus:border-[#39D98A]'
-                    }`}
-                  />
-                  {errors.email && <p id="email-error" className="text-rose-400 text-xs mt-1">{errors.email}</p>}
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="subject" className="block text-xs text-[#A1AAB5] mb-1 font-medium">
-                  Subject <span className="text-[#39D98A]">*</span>
-                </label>
-                <input
-                  id="subject"
-                  name="subject"
-                  type="text"
-                  maxLength={120}
-                  value={form.subject}
-                  required
-                  aria-invalid={Boolean(errors.subject)}
-                  aria-describedby={errors.subject ? 'subject-error' : undefined}
-                  disabled={loading}
-                  onChange={handleChange}
-                  placeholder="e.g. Project inquiry or cybersecurity opportunity"
-                  className={`w-full px-3.5 py-2 rounded-md bg-[#10151C] border text-xs sm:text-sm text-[#F1F5F9] placeholder-[#6B7785] focus:outline-none transition ${
-                    errors.subject ? 'border-rose-500' : 'border-[#26313D] focus:border-[#39D98A]'
-                  }`}
-                />
-                {errors.subject && <p id="subject-error" className="text-rose-400 text-xs mt-1">{errors.subject}</p>}
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label htmlFor="message" className="block text-xs text-[#A1AAB5] font-medium">
-                    Message <span className="text-[#39D98A]">*</span> (Min. 15 characters)
-                  </label>
-                  <span className="text-[11px] font-mono text-[#6B7785]">
-                    {form.message.length}/1500
-                  </span>
-                </div>
-                <textarea
-                  id="message"
-                  name="message"
-                  rows={4}
-                  maxLength={1500}
-                  value={form.message}
-                  required
-                  aria-invalid={Boolean(errors.message)}
-                  aria-describedby={errors.message ? 'message-error' : undefined}
-                  disabled={loading}
-                  onChange={handleChange}
-                  placeholder="Type your message here..."
-                  className={`w-full px-3.5 py-2 rounded-md bg-[#10151C] border text-xs sm:text-sm text-[#F1F5F9] placeholder-[#6B7785] focus:outline-none transition resize-y ${
-                    errors.message ? 'border-rose-500' : 'border-[#26313D] focus:border-[#39D98A]'
-                  }`}
-                />
-                {errors.message && <p id="message-error" className="text-rose-400 text-xs mt-1">{errors.message}</p>}
-              </div>
+              <ContactFields form={form} errors={errors} loading={loading} onChange={handleChange} />
 
               <button
                 type="submit"
