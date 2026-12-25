@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://heerpatel.online/sitemap.xml
+Sitemap: https://heer9042.github.io/portofolio/sitemap.xml

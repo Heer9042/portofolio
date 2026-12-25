@@ -2,8 +2,7 @@
 
 Official personal portfolio website of **Heer Patel** — MCA student, Cybersecurity Enthusiast, and Systems Administrator based in Surat, Gujarat, India.
 
-- 🌐 **Primary Domain:** [https://heerpatel.online/](https://heerpatel.online/)  
-- 🚀 **Netlify Mirror:** [https://heerprotfolio.netlify.app/](https://heerprotfolio.netlify.app/)  
+- 🌐 **Live Portfolio:** [https://heer9042.github.io/portofolio/](https://heer9042.github.io/portofolio/)
 - 💻 **GitHub:** [@Heer9042](https://github.com/Heer9042)  
 - 🔗 **LinkedIn:** [linkedin.com/in/heerpatel9042](https://www.linkedin.com/in/heerpatel9042)
 
