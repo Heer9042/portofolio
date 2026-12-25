@@ -7,13 +7,14 @@ export default function GithubActivity() {
   const [data, setData] = useState(GITHUB_FALLBACK_DATA)
 
   useEffect(() => {
-    let isCancelled = false
+    const controller = new AbortController()
+    const { signal } = controller
 
     async function fetchGitHubData() {
       try {
         const [userRes, reposRes] = await Promise.all([
-          fetch(`https://api.github.com/users/${GITHUB_CONFIG.username}`),
-          fetch(`https://api.github.com/users/${GITHUB_CONFIG.username}/repos?per_page=10&sort=updated`),
+          fetch(`https://api.github.com/users/${GITHUB_CONFIG.username}`, { signal }),
+          fetch(`https://api.github.com/users/${GITHUB_CONFIG.username}/repos?per_page=10&sort=updated`, { signal }),
         ])
 
         if (!userRes.ok || !reposRes.ok) return
@@ -21,7 +22,7 @@ export default function GithubActivity() {
         const userData = await userRes.json()
         const reposData = await reposRes.json()
 
-        if (!isCancelled) {
+        if (!signal.aborted && Array.isArray(reposData)) {
           const mappedRepos = reposData
             .filter((r) => !r.fork)
             .slice(0, 6)
@@ -37,8 +38,8 @@ export default function GithubActivity() {
 
           setData((prev) => ({
             ...prev,
-            publicRepos: userData.public_repos || prev.publicRepos,
-            popularRepos: mappedRepos.length > 0 ? mappedRepos : prev.popularRepos,
+            publicRepos: Number.isInteger(userData.public_repos) ? userData.public_repos : null,
+            popularRepos: mappedRepos,
           }))
         }
       } catch {
@@ -47,9 +48,7 @@ export default function GithubActivity() {
     }
 
     fetchGitHubData()
-    return () => {
-      isCancelled = true
-    }
+    return () => controller.abort()
   }, [])
 
   return (
@@ -63,7 +62,7 @@ export default function GithubActivity() {
                 GitHub Activity
               </h2>
               <p className="mt-2 text-sm sm:text-base text-[#A1AAB5]">
-                My public repositories and code contributions on GitHub.
+                Browse my public repositories on GitHub.
               </p>
             </div>
 
@@ -80,41 +79,14 @@ export default function GithubActivity() {
           </div>
         </ScrollReveal>
 
-        {/* Language Summary Bar */}
-        <ScrollReveal delay={0.1}>
-          <div className="clean-card p-5 mb-8">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#F1F5F9]">
-                <Code size={16} className="text-[#39D98A]" />
-                <span>Languages Across My Repositories</span>
-              </div>
-              <span className="text-xs text-[#6B7785] font-mono">
-                {data.publicRepos} Public Repos
-              </span>
-            </div>
-
-            {/* Clean Progress bar */}
-            <div className="h-2 w-full bg-[#10151C] rounded-full overflow-hidden flex mb-3">
-              {data.languages.map((lang) => (
-                <div
-                  key={lang.name}
-                  style={{ width: `${lang.percentage}%`, backgroundColor: lang.color }}
-                  title={`${lang.name}: ${lang.percentage}%`}
-                />
-              ))}
-            </div>
-
-            <div className="flex flex-wrap gap-4 text-xs">
-              {data.languages.map((lang) => (
-                <div key={lang.name} className="flex items-center gap-1.5 text-[#A1AAB5]">
-                  <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: lang.color }} />
-                  <span>{lang.name}</span>
-                  <span className="text-[#6B7785]">({lang.percentage}%)</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </ScrollReveal>
+        <div className="flex items-center justify-between gap-3 mb-4 text-sm text-[#A1AAB5]">
+          <h3 className="flex items-center gap-2 font-semibold">
+            <Code size={16} className="text-[#39D98A]" />
+            {data.publicRepos === null ? 'Selected repositories' : 'Recently updated repositories'}
+          </h3>
+          {data.publicRepos !== null && <span>{data.publicRepos} public repositories</span>}
+        </div>
+        {data.popularRepos.length === 0 && <p className="text-sm text-[#A1AAB5]">No original public repositories were returned.</p>}
 
         {/* Repositories Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

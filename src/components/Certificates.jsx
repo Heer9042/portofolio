@@ -67,7 +67,7 @@ export default function Certificates() {
     setCurrentPage(page)
     const el = document.getElementById('certificates')
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      el.scrollIntoView({ block: 'start' })
     }
   }
 

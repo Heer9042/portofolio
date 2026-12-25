@@ -3,13 +3,10 @@ import { Mail, Github, Linkedin, Send, CheckCircle2, AlertCircle, Clock, ShieldC
 import emailjs from '@emailjs/browser'
 import ScrollReveal from './ScrollReveal'
 
-if (typeof window !== 'undefined' && import.meta.env.VITE_EMAILJS_USER_ID) {
-  try {
-    emailjs.init(import.meta.env.VITE_EMAILJS_USER_ID)
-  } catch {
-    // Optional EmailJS initialization
-  }
-}
+const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID
+const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID
+const publicKey = import.meta.env.VITE_EMAILJS_USER_ID
+const canSendDirectly = Boolean(serviceId && templateId && publicKey)
 
 // Client-side Sanitization to prevent XSS / control character injection
 function sanitizeInput(str) {
@@ -129,11 +126,6 @@ export default function Contact() {
       return
     }
 
-    setLoading(true)
-
-    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID
-    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID
-
     // Sanitize before transmission
     const sanitizedPayload = {
       name: sanitizeInput(form.name),
@@ -143,8 +135,7 @@ export default function Contact() {
     }
 
     // If EmailJS keys are not provided, fall back safely to standard direct mailto link
-    if (!serviceId || !templateId || !import.meta.env.VITE_EMAILJS_USER_ID) {
-      setLoading(false)
+    if (!canSendDirectly) {
       const mailto = `mailto:heerpatel904242@gmail.com?subject=${encodeURIComponent(
         sanitizedPayload.subject
       )}&body=${encodeURIComponent(
@@ -155,15 +146,16 @@ export default function Contact() {
       return
     }
 
+    setLoading(true)
     try {
-      await emailjs.send(serviceId, templateId, sanitizedPayload)
-      setLoading(false)
+      await emailjs.send(serviceId, templateId, sanitizedPayload, { publicKey })
       setStatus('success')
       recordSubmission()
       setForm({ name: '', email: '', subject: '', message: '' })
     } catch {
-      setLoading(false)
       setStatus('error')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -174,7 +166,7 @@ export default function Contact() {
         <ScrollReveal className="max-w-2xl mb-10">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#151C25] border border-[#26313D] text-[11px] font-mono text-[#39D98A] uppercase tracking-wider mb-2.5">
             <ShieldCheck size={12} />
-            <span>Encrypted &amp; Secure Contact</span>
+            <span>Contact</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-bold font-heading text-[#F1F5F9]">
             Get in Touch
@@ -247,12 +239,9 @@ export default function Contact() {
                 <div>
                   <h3 className="text-base font-bold text-[#F1F5F9]">Send a Message</h3>
                   <p className="text-xs text-[#A1AAB5] mt-0.5">
-                    Messages are delivered directly to my inbox.
+                    {canSendDirectly ? 'Send a message directly from this form.' : 'This form opens a draft in your email app.'}
                   </p>
                 </div>
-                <span className="text-[11px] font-mono text-[#39D98A] px-2 py-0.5 rounded bg-[#39D98A]/10 border border-[#39D98A]/30 flex items-center gap-1">
-                  <ShieldCheck size={12} /> Protected
-                </span>
               </div>
 
               {/* Honeypot field (hidden from real users, automated spam bots fill it) */}
@@ -276,7 +265,7 @@ export default function Contact() {
               )}
 
               {status === 'success' && (
-                <div className="p-3.5 rounded-lg bg-[#39D98A]/10 border border-[#39D98A]/30 text-[#39D98A] text-xs sm:text-sm flex items-center gap-2">
+                <div role="status" className="p-3.5 rounded-lg bg-[#39D98A]/10 border border-[#39D98A]/30 text-[#39D98A] text-xs sm:text-sm flex items-center gap-2">
                   <CheckCircle2 size={16} className="shrink-0" />
                   <span>Thanks for your message! I will get back to you soon.</span>
                 </div>
@@ -290,7 +279,7 @@ export default function Contact() {
               )}
 
               {status === 'error' && (
-                <div className="p-3.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs sm:text-sm flex items-start gap-2">
+                <div role="alert" className="p-3.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs sm:text-sm flex items-start gap-2">
                   <AlertCircle size={16} className="shrink-0 mt-0.5" />
                   <div>
                     <span>Could not send automatically. Please email me directly at: </span>
@@ -312,13 +301,17 @@ export default function Contact() {
                     type="text"
                     maxLength={60}
                     value={form.name}
-                    disabled={loading} onChange={handleChange}
+                    required
+                    aria-invalid={Boolean(errors.name)}
+                    aria-describedby={errors.name ? 'name-error' : undefined}
+                    disabled={loading}
+                    onChange={handleChange}
                     placeholder="Enter your name"
                     className={`w-full px-3.5 py-2 rounded-md bg-[#10151C] border text-xs sm:text-sm text-[#F1F5F9] placeholder-[#6B7785] focus:outline-none transition ${
                       errors.name ? 'border-rose-500' : 'border-[#26313D] focus:border-[#39D98A]'
                     }`}
                   />
-                  {errors.name && <p className="text-rose-400 text-xs mt-1">{errors.name}</p>}
+                  {errors.name && <p id="name-error" className="text-rose-400 text-xs mt-1">{errors.name}</p>}
                 </div>
 
                 <div>
@@ -331,13 +324,17 @@ export default function Contact() {
                     type="email"
                     maxLength={100}
                     value={form.email}
-                    disabled={loading} onChange={handleChange}
+                    required
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'email-error' : undefined}
+                    disabled={loading}
+                    onChange={handleChange}
                     placeholder="name@example.com"
                     className={`w-full px-3.5 py-2 rounded-md bg-[#10151C] border text-xs sm:text-sm text-[#F1F5F9] placeholder-[#6B7785] focus:outline-none transition ${
                       errors.email ? 'border-rose-500' : 'border-[#26313D] focus:border-[#39D98A]'
                     }`}
                   />
-                  {errors.email && <p className="text-rose-400 text-xs mt-1">{errors.email}</p>}
+                  {errors.email && <p id="email-error" className="text-rose-400 text-xs mt-1">{errors.email}</p>}
                 </div>
               </div>
 
@@ -351,13 +348,17 @@ export default function Contact() {
                   type="text"
                   maxLength={120}
                   value={form.subject}
-                  disabled={loading} onChange={handleChange}
+                  required
+                  aria-invalid={Boolean(errors.subject)}
+                  aria-describedby={errors.subject ? 'subject-error' : undefined}
+                  disabled={loading}
+                  onChange={handleChange}
                   placeholder="e.g. Project inquiry or cybersecurity opportunity"
                   className={`w-full px-3.5 py-2 rounded-md bg-[#10151C] border text-xs sm:text-sm text-[#F1F5F9] placeholder-[#6B7785] focus:outline-none transition ${
                     errors.subject ? 'border-rose-500' : 'border-[#26313D] focus:border-[#39D98A]'
                   }`}
                 />
-                {errors.subject && <p className="text-rose-400 text-xs mt-1">{errors.subject}</p>}
+                {errors.subject && <p id="subject-error" className="text-rose-400 text-xs mt-1">{errors.subject}</p>}
               </div>
 
               <div>
@@ -375,13 +376,17 @@ export default function Contact() {
                   rows={4}
                   maxLength={1500}
                   value={form.message}
-                  disabled={loading} onChange={handleChange}
+                  required
+                  aria-invalid={Boolean(errors.message)}
+                  aria-describedby={errors.message ? 'message-error' : undefined}
+                  disabled={loading}
+                  onChange={handleChange}
                   placeholder="Type your message here..."
                   className={`w-full px-3.5 py-2 rounded-md bg-[#10151C] border text-xs sm:text-sm text-[#F1F5F9] placeholder-[#6B7785] focus:outline-none transition resize-y ${
                     errors.message ? 'border-rose-500' : 'border-[#26313D] focus:border-[#39D98A]'
                   }`}
                 />
-                {errors.message && <p className="text-rose-400 text-xs mt-1">{errors.message}</p>}
+                {errors.message && <p id="message-error" className="text-rose-400 text-xs mt-1">{errors.message}</p>}
               </div>
 
               <button
@@ -390,7 +395,7 @@ export default function Contact() {
                 className="px-5 py-2.5 rounded-md bg-[#39D98A] text-black font-semibold text-xs sm:text-sm inline-flex items-center gap-2 hover:bg-[#39D98A]/90 transition disabled:opacity-50"
               >
                 <Send size={14} />
-                <span>{loading ? 'Sending...' : 'Send Message'}</span>
+                <span>{loading ? 'Sending...' : canSendDirectly ? 'Send Message' : 'Open Email Draft'}</span>
               </button>
             </form>
           </ScrollReveal>

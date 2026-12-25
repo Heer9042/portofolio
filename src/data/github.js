@@ -4,23 +4,13 @@ export const GITHUB_CONFIG = {
 }
 
 export const GITHUB_FALLBACK_DATA = {
-  username: 'Heer9042',
-  name: 'Heer Patel',
-  bio: 'Aspiring Cybersecurity & Ethical Hacking Enthusiast | MCA Student | Web Developer',
-  publicRepos: 25,
-  languages: [
-    { name: 'JavaScript', percentage: 34, color: '#f7df1e' },
-    { name: 'Python', percentage: 26, color: '#3572A5' },
-    { name: 'PHP', percentage: 18, color: '#4F5D95' },
-    { name: 'Batch / Shell', percentage: 12, color: '#012456' },
-    { name: 'HTML / CSS', percentage: 10, color: '#e34c26' },
-  ],
+  publicRepos: null,
   popularRepos: [
     {
       name: 'SystemPilot',
       description: 'Modern, lightweight Windows system monitoring, memory optimization, hardware diagnostics, and performance suite.',
       language: 'Rust / React',
-      stars: 1,
+      stars: 0,
       forks: 0,
       url: 'https://github.com/Heer9042/SystemPilot',
       topics: ['tauri', 'rust', 'react', 'windows', 'diagnostics'],

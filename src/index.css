@@ -15,6 +15,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
   background-color: var(--bg-main);
   color: var(--text-main);
   font-family: 'Inter', sans-serif;
@@ -23,7 +24,7 @@ html {
 
 body {
   background-color: var(--bg-main);
-  background-image: 
+  background-image:
     radial-gradient(ellipse 80% 50% at 50% -20%, rgba(57, 217, 138, 0.08), transparent 70%),
     radial-gradient(rgba(38, 49, 61, 0.28) 1px, transparent 1px);
   background-size: 100% 100%, 32px 32px;

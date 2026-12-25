@@ -1,4 +1,4 @@
-import { m } from 'framer-motion'
+import { m, useReducedMotion } from 'framer-motion'
 import PropTypes from 'prop-types'
 
 export default function ScrollReveal({
@@ -8,6 +8,10 @@ export default function ScrollReveal({
   y = 20,
   className = '',
 }) {
+  const reduceMotion = useReducedMotion()
+
+  if (reduceMotion) return <div className={className}>{children}</div>
+
   return (
     <m.div
       initial={{ opacity: 0, y }}

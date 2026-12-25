@@ -3,9 +3,6 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://heerportfolio.github.io/</loc>
-    <lastmod>2026-11-24</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
     <image:image>
       <image:loc>https://heerportfolio.github.io/myimage.png</image:loc>
       <image:title>Heer Patel Profile Picture</image:title>

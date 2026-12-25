@@ -5,48 +5,11 @@ import { X, ExternalLink, Maximize2, Download, CheckCircle, ShieldCheck } from '
 
 export default function CertificateModal({ open, onClose, cert }) {
   const [isZoomed, setIsZoomed] = useState(false)
-  const [downloading, setDownloading] = useState(false)
-
-  // Reset zoom whenever certificate or open state changes
-  useEffect(() => {
-    setIsZoomed(false)
-    setDownloading(false)
-  }, [cert, open])
-
-  // Silent Blob Download - NEVER navigates or exposes localhost asset URLs
-  const handleDownload = async (e) => {
-    if (e) {
-      e.preventDefault()
-      e.stopPropagation()
-    }
-    if (!cert?.image || downloading) return
-
-    setDownloading(true)
-    try {
-      const response = await fetch(cert.image)
-      const blob = await response.blob()
-      const blobUrl = window.URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.style.display = 'none'
-      link.href = blobUrl
-      const cleanName = cert.title.replace(/[^a-zA-Z0-9_-]/g, '_')
-      link.download = `${cleanName}.jpg`
-      document.body.appendChild(link)
-      link.click()
-      window.URL.revokeObjectURL(blobUrl)
-      document.body.removeChild(link)
-    } catch {
-      // Fallback to direct anchor if fetch fails
-      const link = document.createElement('a')
-      link.href = cert.image
-      link.download = `${cert.title}.jpg`
-      link.click()
-    } finally {
-      setDownloading(false)
-    }
-  }
+  useEffect(() => setIsZoomed(false), [cert, open])
 
   if (!open || !cert) return null
+
+  const filename = cert.title.replace(/[^a-zA-Z0-9_-]/g, '_') + '.jpg'
 
   return (
     <>
@@ -155,17 +118,16 @@ export default function CertificateModal({ open, onClose, cert }) {
                   <span>Full View</span>
                 </button>
 
-                {/* Direct Blob Download Button */}
-                <button
-                  type="button"
-                  onClick={handleDownload}
-                  disabled={downloading}
-                  className="px-3.5 py-2 rounded-md bg-[#10151C] text-[#A1AAB5] border border-[#26313D] text-xs sm:text-sm hover:text-white hover:border-[#384858] transition inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                {/* Download the original certificate image */}
+                <a
+                  href={cert.image}
+                  download={filename}
+                  className="px-3.5 py-2 rounded-md bg-[#10151C] text-[#A1AAB5] border border-[#26313D] text-xs sm:text-sm hover:text-white hover:border-[#384858] transition inline-flex items-center gap-1.5 cursor-pointer"
                   title="Download Certificate File"
                 >
-                  <Download size={14} className={downloading ? 'animate-bounce' : ''} />
-                  <span>{downloading ? 'Downloading...' : 'Download'}</span>
-                </button>
+                  <Download size={14} />
+                  <span>Download</span>
+                </a>
 
                 <button
                   type="button"
@@ -188,16 +150,15 @@ export default function CertificateModal({ open, onClose, cert }) {
             <div className="w-full max-w-5xl flex items-center justify-between text-xs sm:text-sm text-[#A1AAB5] mb-2 px-1">
               <span id="zoom-title" className="font-semibold text-white truncate max-w-[70%]">{cert.title}</span>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleDownload}
-                  disabled={downloading}
+                <a
+                  href={cert.image}
+                  download={filename}
                   className="p-1.5 rounded-md bg-[#151C25] border border-[#26313D] text-[#A1AAB5] hover:text-white transition inline-flex items-center gap-1 cursor-pointer"
                   title="Save certificate file"
                 >
                   <Download size={14} />
-                  <span className="hidden sm:inline text-xs">{downloading ? 'Saving...' : 'Save'}</span>
-                </button>
+                  <span className="hidden sm:inline text-xs">Save</span>
+                </a>
                 <button
                   type="button"
                   onClick={() => setIsZoomed(false)}

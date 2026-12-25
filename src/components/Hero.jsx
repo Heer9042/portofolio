@@ -1,8 +1,10 @@
-import { m } from 'framer-motion'
+import { m, useReducedMotion } from 'framer-motion'
 import { TypeAnimation } from 'react-type-animation'
 import { Github, Linkedin, Mail, ArrowRight, Download, MapPin, GraduationCap } from 'lucide-react'
 
 export default function Hero() {
+  const reduceMotion = useReducedMotion()
+
   return (
     <section
       id="home"
@@ -13,7 +15,7 @@ export default function Hero() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Column: Introduction & Links */}
           <m.div
-            initial={{ opacity: 0, y: 15 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
             className="lg:col-span-7"
@@ -37,21 +39,25 @@ export default function Hero() {
             {/* Subtle, natural rotating phrase */}
             <div className="mt-2 text-sm text-[#39D98A] font-mono">
               <span>Focus: </span>
-              <TypeAnimation
-                sequence={[
-                  'Cybersecurity Learner',
-                  2000,
-                  'Server & System Administration',
-                  2000,
-                  'Web Development (React & PHP)',
-                  2000,
-                  'Ethical Hacking Practice',
-                  2000,
-                ]}
-                speed={40}
-                wrapper="span"
-                repeat={Infinity}
-              />
+              {reduceMotion ? (
+                <span>Cybersecurity and infrastructure</span>
+              ) : (
+                <TypeAnimation
+                  sequence={[
+                    'Cybersecurity Learner',
+                    2000,
+                    'Server & System Administration',
+                    2000,
+                    'Web Development (React & PHP)',
+                    2000,
+                    'Ethical Hacking Practice',
+                    2000,
+                  ]}
+                  speed={40}
+                  wrapper="span"
+                  repeat={Infinity}
+                />
+              )}
             </div>
 
             {/* Exact requested natural paragraph */}
@@ -124,7 +130,7 @@ export default function Hero() {
 
           {/* Right Column: Clean, Real Portrait Photo of Heer Patel */}
           <m.div
-            initial={{ opacity: 0, scale: 0.95 }}
+            initial={reduceMotion ? false : { opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.15 }}
             className="lg:col-span-5 flex justify-center lg:justify-end"

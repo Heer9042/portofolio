@@ -104,6 +104,7 @@ export default function Navbar() {
                   <li key={link.id}>
                     <a
                       href={`#${link.id}`}
+                      aria-current={isActive ? 'location' : undefined}
                       className={`px-3 py-1.5 rounded-md transition-colors ${
                         isActive
                           ? 'text-[#39D98A] bg-[#39D98A]/10 border border-[#39D98A]/30 font-semibold shadow-sm'
@@ -159,6 +160,7 @@ export default function Navbar() {
                     <li key={link.id}>
                       <a
                         href={`#${link.id}`}
+                        aria-current={isActive ? 'location' : undefined}
                         onClick={closeMenu}
                         className={`block px-3 py-2.5 rounded-md text-sm font-medium transition ${
                           isActive
