@@ -73,7 +73,7 @@ export const PROJECTS_DATA = [
     ],
     techStack: ['React', 'Vite', 'Tailwind CSS', 'Framer Motion'],
     github: 'https://github.com/Heer9042/portofolio',
-    live: 'https://heer9042.github.io/portofolio/',
+    live: 'https://heerportfolio.github.io/',
     image: portfolioImage,
     featured: true,
   },
