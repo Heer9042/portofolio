@@ -56,14 +56,14 @@ export default function Contact() {
 
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(false)
-  const [status, setStatus] = useState(null) // null | 'success' | 'error' | 'rate_limited'
+  const [status, setStatus] = useState(null)
 
   function validate() {
     const newErrors = {}
     const cleanName = sanitizeInput(form.name)
     const cleanEmail = form.email.trim()
     const cleanSubject = sanitizeInput(form.subject)
-    const cleanMsg = form.message.trim()
+    const cleanMsg = sanitizeInput(form.message)
 
     if (!cleanName) {
       newErrors.name = 'Please enter your name.'
@@ -100,6 +100,7 @@ export default function Contact() {
   }
 
   function handleChange(e) {
+    setStatus(null)
     const { name, value } = e.target
     setForm((prev) => ({ ...prev, [name]: value }))
     if (errors[name]) {
@@ -109,6 +110,8 @@ export default function Contact() {
 
   async function handleSubmit(e) {
     e.preventDefault()
+    if (loading) return
+    setStatus(null)
 
     // 1. Honeypot Bot Trap: silently ignore if bot fills hidden field
     if (honeypot && honeypot.trim() !== '') {
@@ -127,7 +130,6 @@ export default function Contact() {
     }
 
     setLoading(true)
-    setStatus(null)
 
     const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID
     const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID
@@ -141,7 +143,7 @@ export default function Contact() {
     }
 
     // If EmailJS keys are not provided, fall back safely to standard direct mailto link
-    if (!serviceId || !templateId) {
+    if (!serviceId || !templateId || !import.meta.env.VITE_EMAILJS_USER_ID) {
       setLoading(false)
       const mailto = `mailto:heerpatel904242@gmail.com?subject=${encodeURIComponent(
         sanitizedPayload.subject
@@ -149,8 +151,7 @@ export default function Contact() {
         `From: ${sanitizedPayload.name} (${sanitizedPayload.email})\n\nMessage:\n${sanitizedPayload.message}`
       )}`
       window.location.href = mailto
-      setStatus('success')
-      recordSubmission()
+      setStatus('draft')
       return
     }
 
@@ -268,6 +269,12 @@ export default function Contact() {
                 />
               </div>
 
+              {status === 'draft' && (
+                <p role="status" className="text-sm text-[#A1AAB5]">
+                  Send the draft in your email app. If it did not open, email heerpatel904242@gmail.com directly.
+                </p>
+              )}
+
               {status === 'success' && (
                 <div className="p-3.5 rounded-lg bg-[#39D98A]/10 border border-[#39D98A]/30 text-[#39D98A] text-xs sm:text-sm flex items-center gap-2">
                   <CheckCircle2 size={16} className="shrink-0" />
@@ -305,7 +312,7 @@ export default function Contact() {
                     type="text"
                     maxLength={60}
                     value={form.name}
-                    onChange={handleChange}
+                    disabled={loading} onChange={handleChange}
                     placeholder="Enter your name"
                     className={`w-full px-3.5 py-2 rounded-md bg-[#10151C] border text-xs sm:text-sm text-[#F1F5F9] placeholder-[#6B7785] focus:outline-none transition ${
                       errors.name ? 'border-rose-500' : 'border-[#26313D] focus:border-[#39D98A]'
@@ -324,7 +331,7 @@ export default function Contact() {
                     type="email"
                     maxLength={100}
                     value={form.email}
-                    onChange={handleChange}
+                    disabled={loading} onChange={handleChange}
                     placeholder="name@example.com"
                     className={`w-full px-3.5 py-2 rounded-md bg-[#10151C] border text-xs sm:text-sm text-[#F1F5F9] placeholder-[#6B7785] focus:outline-none transition ${
                       errors.email ? 'border-rose-500' : 'border-[#26313D] focus:border-[#39D98A]'
@@ -344,7 +351,7 @@ export default function Contact() {
                   type="text"
                   maxLength={120}
                   value={form.subject}
-                  onChange={handleChange}
+                  disabled={loading} onChange={handleChange}
                   placeholder="e.g. Project inquiry or cybersecurity opportunity"
                   className={`w-full px-3.5 py-2 rounded-md bg-[#10151C] border text-xs sm:text-sm text-[#F1F5F9] placeholder-[#6B7785] focus:outline-none transition ${
                     errors.subject ? 'border-rose-500' : 'border-[#26313D] focus:border-[#39D98A]'
@@ -368,7 +375,7 @@ export default function Contact() {
                   rows={4}
                   maxLength={1500}
                   value={form.message}
-                  onChange={handleChange}
+                  disabled={loading} onChange={handleChange}
                   placeholder="Type your message here..."
                   className={`w-full px-3.5 py-2 rounded-md bg-[#10151C] border text-xs sm:text-sm text-[#F1F5F9] placeholder-[#6B7785] focus:outline-none transition resize-y ${
                     errors.message ? 'border-rose-500' : 'border-[#26313D] focus:border-[#39D98A]'

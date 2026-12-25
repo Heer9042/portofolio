@@ -48,19 +48,23 @@ export default function Navbar() {
   }, [])
 
   useEffect(() => {
-    if (open) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = ''
+    if (!open) return
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    const overflow = document.body.style.overflow
+    function handleResize() {
+      if (desktop.matches) setOpen(false)
     }
+    desktop.addEventListener('change', handleResize)
+    document.body.style.overflow = 'hidden'
     return () => {
-      document.body.style.overflow = ''
+      desktop.removeEventListener('change', handleResize)
+      document.body.style.overflow = overflow
     }
   }, [open])
 
   useEffect(() => {
     function onKeyDown(e) {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key === 'Escape') closeMenu()
     }
     if (open) window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
@@ -85,13 +89,14 @@ export default function Navbar() {
           {/* Logo / Name */}
           <a
             href="#home"
+            onClick={() => setOpen(false)}
             className="text-base sm:text-lg font-bold font-heading text-[#F1F5F9] hover:text-[#39D98A] transition-colors"
           >
             Heer Patel
           </a>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden lg:flex items-center gap-1">
             <ul className="flex items-center gap-1 text-sm font-medium">
               {NAV_LINKS.map((link) => {
                 const isActive = active === link.id
@@ -121,7 +126,7 @@ export default function Navbar() {
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center">
+          <div className="lg:hidden flex items-center">
             <button
               ref={menuButtonRef}
               type="button"
@@ -145,7 +150,7 @@ export default function Navbar() {
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.2 }}
-              className="md:hidden overflow-hidden bg-[#10151C] border-b border-[#26313D] px-4 py-4"
+              className="lg:hidden max-h-[calc(100dvh-5rem)] overflow-y-auto bg-[#10151C] border-b border-[#26313D] px-4 py-4"
             >
               <ul className="flex flex-col gap-1">
                 {NAV_LINKS.map((link) => {

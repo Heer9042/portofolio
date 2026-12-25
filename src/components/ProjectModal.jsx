@@ -1,3 +1,4 @@
+import Modal from './Modal'
 import PropTypes from 'prop-types'
 import { X, Github, ExternalLink } from 'lucide-react'
 
@@ -5,10 +6,11 @@ export default function ProjectModal({ open, onClose, project }) {
   if (!open || !project) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5">
+    <Modal labelledBy="project-dialog-title" onClose={onClose}>
       {/* Backdrop */}
       <button
         type="button"
+        tabIndex={-1}
         aria-label="Close modal"
         onClick={onClose}
         className="absolute inset-0 bg-black/70 backdrop-blur-sm cursor-pointer"
@@ -16,9 +18,6 @@ export default function ProjectModal({ open, onClose, project }) {
 
       {/* Modal Dialog */}
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="project-dialog-title"
         className="relative z-10 w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-xl bg-[#151C25] border border-[#26313D] shadow-2xl p-6 sm:p-7"
       >
         {/* Close Button */}
@@ -117,7 +116,7 @@ export default function ProjectModal({ open, onClose, project }) {
           )}
         </div>
       </div>
-    </div>
+    </Modal>
   )
 }
 

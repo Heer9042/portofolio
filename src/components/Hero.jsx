@@ -1,8 +1,6 @@
 import { m } from 'framer-motion'
 import { TypeAnimation } from 'react-type-animation'
 import { Github, Linkedin, Mail, ArrowRight, Download, MapPin, GraduationCap } from 'lucide-react'
-import resumePdf from '../assets/Resume.pdf'
-import profilePhoto from '../assets/profile.png'
 
 export default function Hero() {
   return (
@@ -74,8 +72,8 @@ export default function Hero() {
               </a>
 
               <a
-                href={resumePdf}
-                download
+                href={import.meta.env.BASE_URL + 'Resume.pdf'}
+                download="Heer_Patel_Resume.pdf"
                 className="btn-secondary"
               >
                 <Download size={15} className="text-[#39D98A]" />
@@ -138,7 +136,7 @@ export default function Hero() {
               {/* Clean Circular Photo */}
               <div className="mx-auto w-60 h-60 sm:w-64 sm:h-64 rounded-full overflow-hidden shadow-md">
                 <img
-                  src={profilePhoto}
+                  src={import.meta.env.BASE_URL + 'myimage.png'}
                   alt="Heer Patel"
                   className="w-full h-full object-cover rounded-full group-hover:scale-[1.02] transition duration-300"
                   loading="eager"

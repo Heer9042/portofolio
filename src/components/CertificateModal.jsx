@@ -1,3 +1,4 @@
+import Modal from './Modal'
 import { useState, useEffect } from 'react'
 import PropTypes from 'prop-types'
 import { X, ExternalLink, Maximize2, Download, CheckCircle, ShieldCheck } from 'lucide-react'
@@ -11,21 +12,6 @@ export default function CertificateModal({ open, onClose, cert }) {
     setIsZoomed(false)
     setDownloading(false)
   }, [cert, open])
-
-  // Support ESC key to close zoom overlay or modal dialog
-  useEffect(() => {
-    function handleKeyDown(e) {
-      if (e.key === 'Escape') {
-        if (isZoomed) {
-          setIsZoomed(false)
-        } else if (open) {
-          onClose()
-        }
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isZoomed, open, onClose])
 
   // Silent Blob Download - NEVER navigates or exposes localhost asset URLs
   const handleDownload = async (e) => {
@@ -65,19 +51,17 @@ export default function CertificateModal({ open, onClose, cert }) {
   return (
     <>
       {/* Main Certificate Modal Dialog */}
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5">
+      <Modal labelledBy="cert-dialog-title" onClose={onClose}>
         {/* Backdrop */}
         <button
           type="button"
+          tabIndex={-1}
           aria-label="Close modal"
           onClick={onClose}
           className="absolute inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"
         />
 
         <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="cert-dialog-title"
           className="relative z-10 w-full max-w-4xl max-h-[92dvh] overflow-y-auto rounded-xl bg-[#151C25] border border-[#26313D] shadow-2xl p-5 sm:p-6"
         >
           {/* Close Button */}
@@ -194,49 +178,51 @@ export default function CertificateModal({ open, onClose, cert }) {
             </div>
           </div>
         </div>
-      </div>
+      </Modal>
 
       {/* In-App Fullscreen Lightbox Overlay (High z-index: z-[100]) */}
       {isZoomed && (
-        <div className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-md flex flex-col items-center justify-center p-3 sm:p-6 animate-fade-in">
-          {/* Top Bar inside Fullscreen */}
-          <div className="w-full max-w-5xl flex items-center justify-between text-xs sm:text-sm text-[#A1AAB5] mb-2 px-1">
-            <span className="font-semibold text-white truncate max-w-[70%]">{cert.title}</span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleDownload}
-                disabled={downloading}
-                className="p-1.5 rounded-md bg-[#151C25] border border-[#26313D] text-[#A1AAB5] hover:text-white transition inline-flex items-center gap-1 cursor-pointer"
-                title="Save certificate file"
-              >
-                <Download size={14} />
-                <span className="hidden sm:inline text-xs">{downloading ? 'Saving...' : 'Save'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsZoomed(false)}
-                className="p-1.5 rounded-md bg-[#151C25] border border-[#26313D] text-[#A1AAB5] hover:text-white transition inline-flex items-center gap-1 cursor-pointer"
-                aria-label="Close fullscreen view"
-              >
-                <X size={15} />
-                <span className="hidden sm:inline text-xs">Close</span>
-              </button>
+        <Modal labelledBy="zoom-title" onClose={() => setIsZoomed(false)}>
+          <div className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-md flex flex-col items-center justify-center p-3 sm:p-6 animate-fade-in">
+            {/* Top Bar inside Fullscreen */}
+            <div className="w-full max-w-5xl flex items-center justify-between text-xs sm:text-sm text-[#A1AAB5] mb-2 px-1">
+              <span id="zoom-title" className="font-semibold text-white truncate max-w-[70%]">{cert.title}</span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleDownload}
+                  disabled={downloading}
+                  className="p-1.5 rounded-md bg-[#151C25] border border-[#26313D] text-[#A1AAB5] hover:text-white transition inline-flex items-center gap-1 cursor-pointer"
+                  title="Save certificate file"
+                >
+                  <Download size={14} />
+                  <span className="hidden sm:inline text-xs">{downloading ? 'Saving...' : 'Save'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsZoomed(false)}
+                  className="p-1.5 rounded-md bg-[#151C25] border border-[#26313D] text-[#A1AAB5] hover:text-white transition inline-flex items-center gap-1 cursor-pointer"
+                  aria-label="Close fullscreen view"
+                >
+                  <X size={15} />
+                  <span className="hidden sm:inline text-xs">Close</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Fullscreen Image Container */}
+            <div
+              className="relative max-w-5xl max-h-[85vh] rounded-lg overflow-hidden border border-[#26313D] bg-[#10151C] shadow-2xl flex items-center justify-center cursor-zoom-out"
+              onClick={() => setIsZoomed(false)}
+            >
+              <img
+                src={cert.image}
+                alt={cert.title}
+                className="w-full h-auto max-h-[85vh] object-contain select-none"
+              />
             </div>
           </div>
-
-          {/* Fullscreen Image Container */}
-          <div
-            className="relative max-w-5xl max-h-[85vh] rounded-lg overflow-hidden border border-[#26313D] bg-[#10151C] shadow-2xl flex items-center justify-center cursor-zoom-out"
-            onClick={() => setIsZoomed(false)}
-          >
-            <img
-              src={cert.image}
-              alt={cert.title}
-              className="w-full h-auto max-h-[85vh] object-contain select-none"
-            />
-          </div>
-        </div>
+        </Modal>
       )}
     </>
   )

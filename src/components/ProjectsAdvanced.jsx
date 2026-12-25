@@ -108,6 +108,7 @@ export default function ProjectsAdvanced() {
   const [visibleCount, setVisibleCount] = useState(6)
 
   const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase()
     return PROJECTS_DATA.filter((p) => {
       let matchCat = true
       if (filter === 'Featured') {
@@ -117,10 +118,10 @@ export default function ProjectsAdvanced() {
       }
 
       const matchSearch =
-        search === '' ||
-        p.title.toLowerCase().includes(search.toLowerCase()) ||
-        p.short.toLowerCase().includes(search.toLowerCase()) ||
-        p.techStack.some((t) => t.toLowerCase().includes(search.toLowerCase()))
+        query === '' ||
+        p.title.toLowerCase().includes(query) ||
+        p.short.toLowerCase().includes(query) ||
+        p.techStack.some((t) => t.toLowerCase().includes(query))
       return matchCat && matchSearch
     })
   }, [filter, search])

@@ -1,4 +1,5 @@
-import { useState, useMemo, useEffect } from 'react'
+import Modal from './Modal'
+import { useState, useMemo } from 'react'
 import PropTypes from 'prop-types'
 import { X, Search, SlidersHorizontal, Shield, Server, Globe, Terminal, Cpu, Layers, Sparkles, CheckCircle2 } from 'lucide-react'
 import { SKILLS_DATA, SKILL_CATEGORIES } from '../data/skills'
@@ -68,28 +69,6 @@ export default function SkillsModal({ open, onClose }) {
   const [activeLevel, setActiveLevel] = useState('All')
   const [search, setSearch] = useState('')
 
-  // Lock body scroll when modal is open
-  useEffect(() => {
-    if (open) {
-      const originalOverflow = document.body.style.overflow
-      document.body.style.overflow = 'hidden'
-      return () => {
-        document.body.style.overflow = originalOverflow
-      }
-    }
-  }, [open])
-
-  // Support ESC key to close
-  useEffect(() => {
-    function handleKeyDown(e) {
-      if (e.key === 'Escape' && open) {
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [open, onClose])
-
   // Filter skills
   const filteredSkills = useMemo(() => {
     return SKILLS_DATA.filter((skill) => {
@@ -100,7 +79,7 @@ export default function SkillsModal({ open, onClose }) {
         return false
       }
       if (search.trim() !== '') {
-        const q = search.toLowerCase()
+        const q = search.trim().toLowerCase()
         const matchesName = skill.name.toLowerCase().includes(q)
         const matchesCat = skill.category.toLowerCase().includes(q)
         const matchesDesc = skill.description.toLowerCase().includes(q)
@@ -129,20 +108,17 @@ export default function SkillsModal({ open, onClose }) {
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5">
+    <Modal labelledBy="all-skills-title" onClose={onClose}>
       {/* Backdrop */}
       <button
         type="button"
-        aria-label="Close skills dialog"
+        tabIndex={-1} aria-label="Close skills dialog"
         onClick={onClose}
         className="absolute inset-0 bg-black/80 backdrop-blur-md cursor-pointer"
       />
 
       {/* Modal Dialog Box */}
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="all-skills-title"
         className="relative z-10 w-full max-w-5xl max-h-[92dvh] flex flex-col rounded-2xl bg-[#111720] border border-[#26313D] shadow-2xl overflow-hidden"
       >
         {/* Modal Header */}
@@ -370,7 +346,7 @@ export default function SkillsModal({ open, onClose }) {
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   )
 }
 

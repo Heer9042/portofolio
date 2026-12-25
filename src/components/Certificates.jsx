@@ -6,6 +6,29 @@ import ScrollReveal from './ScrollReveal'
 
 const ITEMS_PER_PAGE = 6
 
+const MONTH_INDEX = {
+  jan: 0,
+  feb: 1,
+  mar: 2,
+  apr: 3,
+  may: 4,
+  jun: 5,
+  jul: 6,
+  aug: 7,
+  sep: 8,
+  oct: 9,
+  nov: 10,
+  dec: 11,
+}
+
+function getCertSortValue(dateStr) {
+  if (!dateStr) return 0
+  const [month, year] = dateStr.trim().split(/\s+/)
+  const m = MONTH_INDEX[month?.slice(0, 3).toLowerCase()] ?? 0
+  const y = parseInt(year, 10) || 0
+  return y * 12 + m
+}
+
 export default function Certificates() {
   const [filter, setFilter] = useState('All')
   const [active, setActive] = useState(null)
@@ -13,15 +36,16 @@ export default function Certificates() {
   const [currentPage, setCurrentPage] = useState(1)
 
   const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase()
     return CERTIFICATES.filter((cert) => {
       const matchCat = filter === 'All' || cert.category === filter
       const matchSearch =
-        search === '' ||
-        cert.title.toLowerCase().includes(search.toLowerCase()) ||
-        cert.issuer.toLowerCase().includes(search.toLowerCase()) ||
-        (cert.credentialId && cert.credentialId.toLowerCase().includes(search.toLowerCase()))
+        query === '' ||
+        cert.title.toLowerCase().includes(query) ||
+        cert.issuer.toLowerCase().includes(query) ||
+        (cert.credentialId && cert.credentialId.toLowerCase().includes(query))
       return matchCat && matchSearch
-    })
+    }).sort((a, b) => getCertSortValue(b.date) - getCertSortValue(a.date))
   }, [filter, search])
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE))
@@ -107,8 +131,7 @@ export default function Certificates() {
           {displayedCertificates.map((cert, idx) => (
             <ScrollReveal key={cert.id} delay={(idx % 3) * 0.08} className="h-full">
               <div
-                className="clean-card p-4 flex flex-col justify-between group cursor-pointer h-full"
-                onClick={() => setActive(cert)}
+                className="relative clean-card p-4 flex flex-col justify-between group cursor-pointer h-full"
               >
                 <div>
                   {/* Image Preview Thumbnail */}
@@ -117,7 +140,7 @@ export default function Certificates() {
                       src={cert.image}
                       alt={cert.title}
                       loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-102 transition duration-200"
+                      className="w-full h-full object-cover group-hover:scale-[1.02] transition duration-200"
                     />
                     {cert.verified && (
                       <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-[#151C25]/90 border border-[#26313D] text-[10px] text-[#39D98A] font-mono flex items-center gap-1">
@@ -151,10 +174,10 @@ export default function Certificates() {
                     {cert.credentialId ? `ID: ${cert.credentialId}` : cert.type || 'Certificate'}
                   </span>
 
-                  <span className="text-[#39D98A] group-hover:underline font-medium inline-flex items-center gap-1">
+                  <button type="button" aria-label={`View details for ${cert.title}`} onClick={() => setActive(cert)} className="after:absolute after:inset-0 text-[#39D98A] group-hover:underline font-medium inline-flex items-center gap-1">
                     <Eye size={13} />
                     <span>View Details</span>
-                  </span>
+                  </button>
                 </div>
               </div>
             </ScrollReveal>
